@@ -86,7 +86,7 @@ void Service::startDownload(const QString &link, const QString &location, int fo
             bitrate.remove(" Kbps");
             audioFilter = "ba*[abr<=?" + bitrate + "]";
 
-            // Best audio below or equal bitrate, if not known one below, if not found (any) downlaods best audio ba*
+            // Best audio below or equal bitrate, if not known one below, if not found (any) downloads best audio ba*
         }
     }
 

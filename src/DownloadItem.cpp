@@ -7,7 +7,7 @@
 #include "DownloadItem.h"
 #include "DownloadError.h"
 #include "Service.h"
-#include "ServiceMaintainer.h"
+
 #include <QLayout>
 #include <QMenu>
 #include <QDesktopServices>
@@ -35,7 +35,7 @@
 
 DownloadItem::DownloadItem (const DownloadConfig &config, QWidget *parent) : QWidget(parent) {
     
-    m_maintainer = new ServiceMaintainer(this);
+
     m_ServiceConfig = config;
     m_fullFilePath = ""; // Set on download finish
     m_discardText = tr("Cancel download");
@@ -389,13 +389,10 @@ void DownloadItem::contextMenuEvent(QContextMenuEvent *event) {
 void DownloadItem::retryDownload() {
     #if (defined(Q_OS_LINUX) && !defined(FLATPAK_BUILD)) || defined(Q_OS_WIN)
     if (m_lastError == DownloadError::Forbidden || m_lastError == DownloadError::ProcessNotFound) {
-        m_maintainer->getService(true);
         m_lastError = DownloadError::None;
         m_restartButton->setEnabled(false);
         m_restartButton->setText(tr("Retry"));
-        connect(m_maintainer, &ServiceMaintainer::finished, this, [this]() {
-            m_restartButton->setEnabled(true);
-        }, Qt::SingleShotConnection);
+        emit updateEngineRequested(this);
         return;
     }
     #endif
@@ -617,6 +614,10 @@ void DownloadItem::updateActiveDownloadsState() {
         }
     }
     #endif
+}
+
+void DownloadItem::onEngineUpdated() {
+    m_restartButton->setEnabled(true);
 }
 
 void DownloadItem::saveThumbnail() {

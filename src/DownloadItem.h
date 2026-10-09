@@ -7,7 +7,9 @@
 #include "Service.h"
 #include "DownloadConfig.h"
 #include "DownloadError.h"
-#include "ServiceMaintainer.h"
+
+class QNetworkAccessManager;
+
 #include <QWidget>
 #include <QLabel>
 #include <QProgressBar>
@@ -24,6 +26,7 @@ public:
     void changeThumbnailVisibility(bool enabled);
     void updateConfig(const DownloadConfig &config);
     void updateActiveDownloadsState();
+    void onEngineUpdated();
 protected:
     void contextMenuEvent(QContextMenuEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
@@ -32,7 +35,6 @@ protected:
     void mouseMoveEvent(QMouseEvent *event) override;
 private:
     Service *m_service;
-    ServiceMaintainer *m_maintainer;
 
     QLabel *m_thumbnailLabel;
     QLabel *m_titleLabel;
@@ -94,4 +96,5 @@ signals:
     void finishedSignal();
     void retryRequested(DownloadItem *item);
     void clearCookiesRequested(QString browser);
+    void updateEngineRequested(DownloadItem *item);
 };

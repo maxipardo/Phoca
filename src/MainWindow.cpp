@@ -264,6 +264,13 @@ void MainWindow::startDownload() {
         setClearFinishedButton();
 
     });
+
+    connect(newDownload, &DownloadItem::updateEngineRequested, this, [this](DownloadItem *di) {
+        connect(m_maintainer, &ServiceMaintainer::finished, di, [di](int) {
+            di->onEngineUpdated();
+        }, Qt::SingleShotConnection);
+        getServiceSlot();
+    });
     
     item->setSizeHint(newDownload->sizeHint());
     m_list->insertItem(0, item);
