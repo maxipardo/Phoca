@@ -719,7 +719,11 @@ void MainWindow::setupUI() {
     m_downloadButton->setEnabled(false);
     m_clearFinishedButton->setText(tr("Clear finished"));
     m_getEngineButton->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh));
+    #ifdef Q_OS_WIN
+    m_getEngineButton->setIconSize(QSize(12, 12));
+    #else
     m_getEngineButton->setIconSize(QSize(16, 16));
+    #endif
     m_getEngineButton->setFixedSize(23, 23);
     m_getEngineButton->setToolTip(tr("Update yt-dlp"));
     

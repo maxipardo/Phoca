@@ -31,6 +31,11 @@
 #ifdef Q_OS_LINUX
 #include <QDBusMessage>
 #include <QDBusConnection>
+#elif defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <shlobj.h>
 #endif
 
 DownloadItem::DownloadItem (const DownloadConfig &config, QWidget *parent) : QWidget(parent) {
@@ -597,11 +602,13 @@ void DownloadItem::openDownloadLocation() {
 void DownloadItem::openFileLocation() {
     #if defined(Q_OS_WIN)
     QString windowsPath = QDir::toNativeSeparators(m_fullFilePath);
-    
-    QStringList args;
-    args << "/select," << windowsPath;
-    
-    QProcess::startDetached("explorer.exe", args);
+    PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(reinterpret_cast<LPCWSTR>(windowsPath.utf16()));
+    if (pidl) {
+        SHOpenFolderAndSelectItems(pidl, 0, nullptr, 0);
+        ILFree(pidl);
+    } else {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadLocation));
+    }
     
     #elif defined(Q_OS_LINUX)
     // Check for DBus

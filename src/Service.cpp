@@ -10,6 +10,11 @@
 Service::Service(QObject *parent) : QObject(parent) {
     downloadProcess = new QProcess(this);
 
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("PYTHONUTF8", "1");
+    env.insert("PYTHONIOENCODING", "utf-8");
+    downloadProcess->setProcessEnvironment(env);
+
     downloadProcess->setProcessChannelMode(QProcess::MergedChannels);
 
     /* Stall timer */
@@ -179,7 +184,7 @@ void Service::readOutput() {
     static const QRegularExpression finalPath("^FINALPATH:(.+)$");
 
     while (downloadProcess->canReadLine()) {
-        QString line = QString::fromLocal8Bit(downloadProcess->readLine()).trimmed();
+        QString line = QString::fromUtf8(downloadProcess->readLine()).trimmed();
 
         resetStallTimer();
 
@@ -206,6 +211,7 @@ void Service::readOutput() {
             QString fullPath = matchAlready.captured(1);
 
             currentPartFile = fullPath;
+            emit filePath(fullPath);
 
             QString fileName = QFileInfo(fullPath).fileName();
             
@@ -428,6 +434,10 @@ void Service::onKillTimeout() {
 void Service::fetchThumbnailUrl(const QString &link) {
     QString executable = ServiceMaintainer::getServiceLocation();
     QProcess *thumbProcess = new QProcess(this);
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("PYTHONUTF8", "1");
+    env.insert("PYTHONIOENCODING", "utf-8");
+    thumbProcess->setProcessEnvironment(env);
     
     QStringList args;
     args << "--no-download" << "--no-playlist" << "--print" << "thumbnail" << link;
@@ -436,7 +446,7 @@ void Service::fetchThumbnailUrl(const QString &link) {
             this, [this, thumbProcess](int exitCode, QProcess::ExitStatus exitStatus) {
         
         if (exitCode == 0 && exitStatus == QProcess::NormalExit) {
-            QString url = QString::fromLocal8Bit(thumbProcess->readAllStandardOutput()).trimmed();
+            QString url = QString::fromUtf8(thumbProcess->readAllStandardOutput()).trimmed();
             qDebug() << "THUMBNAIL: " << url;
             if (!url.isEmpty()) {
                 emit thumbnailUrlReceived(url);

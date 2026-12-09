@@ -43,6 +43,10 @@ endif()
 
 target_link_libraries(phoca PRIVATE Qt6::Widgets Qt6::Core Qt6::Network)
 
+if(WIN32)
+    target_link_libraries(phoca PRIVATE shell32)
+endif()
+
 if(UNIX AND NOT APPLE)
     find_package(Qt6 REQUIRED COMPONENTS DBus)
     target_link_libraries(phoca PRIVATE Qt6::DBus)
