@@ -87,7 +87,6 @@ private:
     QAction *m_saveThumbnailAction;
     QAction *m_forceIPv4Action;
     QAction *m_cookiesFileAction;
-    QAction *m_cookiesAction;
     QActionGroup *m_cookiesGroup;
 
     QAction *m_thumbnailVisibilityAction;

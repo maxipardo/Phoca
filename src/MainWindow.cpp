@@ -91,9 +91,12 @@ void MainWindow::engineDownloading() { this->statusBar()->showMessage(tr("[yt-dl
 
 void MainWindow::engineDownloaded(int exit) {
     switch (exit) {
-        case 0:
-        this->statusBar()->showMessage(tr("[yt-dlp] Downloaded successfully"), 5000);
-        break;
+        case 0: {
+            QSettings settings;
+            settings.setValue("lastEngineUpdate", QDateTime::currentDateTime().toString(Qt::ISODate));
+            this->statusBar()->showMessage(tr("[yt-dlp] Downloaded successfully"), 5000);
+            break;
+        }
         case 1:
         this->statusBar()->showMessage(tr("[yt-dlp] Download failed: Network error"), 5000);
         break;
@@ -127,8 +130,6 @@ void MainWindow::getServiceSlot() {
 #else
     m_downloadButton->setEnabled(false);
     m_maintainer->getService(m_nightlyService);
-    QSettings settings;
-    settings.setValue("lastEngineUpdate", QDateTime::currentDateTime().toString(Qt::ISODate));
 #endif
 }
     
@@ -251,7 +252,16 @@ void MainWindow::startDownload() {
     DownloadItem *newDownload = new DownloadItem(config, this);
     QListWidgetItem *item = new QListWidgetItem();
     
-    connect(newDownload, &DownloadItem::clearCookiesRequested, this, &MainWindow::changeCookies);
+    connect(newDownload, &DownloadItem::clearCookiesRequested, this, [this](const QString &browser) {
+        changeCookies(browser);
+        if (browser.isEmpty() && !m_cookiesFile.isEmpty()) {
+            m_cookiesFile.clear();
+            QSettings settings;
+            settings.setValue("cookiesFile", "");
+            m_cookiesFileAction->setChecked(false);
+            m_cookiesFileAction->setText(tr("Load cookies from file..."));
+        }
+    });
     connect(newDownload, &DownloadItem::removeRequested, this, [this, guard = QPointer<DownloadItem>(newDownload)]() {
         QTimer::singleShot(0, this, [this, guard]() {
             if (!guard) return;
@@ -281,6 +291,7 @@ void MainWindow::startDownload() {
         item->updateConfig(updated);
 
         setClearFinishedButton();
+        setGetEngineButton();
 
     });
 
@@ -579,8 +590,8 @@ void MainWindow::setupConnections() {
     connect(m_linkBox, &QLineEdit::textChanged, this, [this](const QString &text) {
         int currentLength = text.length();
 
-        if (qAbs(currentLength - m_lastLength) > 1 && currentLength > 0) {
-        m_linkBox->setCursorPosition(0);
+        if (currentLength - m_lastLength > 1 && currentLength > 0) {
+            m_linkBox->setCursorPosition(0);
         }
 
         m_lastLength = currentLength;
@@ -633,7 +644,7 @@ void MainWindow::setupUI() {
     m_audioButton = new QRadioButton(tr("Audio"), m_centralWidget);
     m_optionsMenu = new QMenu(tr("Options"), this);
     m_viewMenu = new QMenu(tr("View"), this);
-    m_itemSizeMenu = new QMenu(tr("Item size"), m_viewMenu);
+    m_itemSizeMenu = new QMenu(tr("List item size"), m_viewMenu);
     m_sponsorBlockAction = new QAction(tr("SponsorBlock..."), this);
     m_aboutAction = new QAction(tr("About"), this);
     m_quitAction = new QAction(tr("Quit"), this);
@@ -651,9 +662,8 @@ void MainWindow::setupUI() {
     m_cookiesFileAction = new QAction(
         m_cookiesFile.isEmpty() ? tr("Load cookies from file...") : tr("Cookies file: %1").arg(QFileInfo(m_cookiesFile).fileName()),
         this);
-    m_cookiesAction = new QAction("Browser cookies", this);
     m_cookiesGroup = new QActionGroup(this);
-    m_thumbnailVisibilityAction = new QAction(tr("Show thumbnails on list"), this);
+    m_thumbnailVisibilityAction = new QAction(tr("View thumbnails on list"), this);
     m_itemSizeGroup = new QActionGroup(this);
     m_bottomLayout = new QHBoxLayout();
     m_qualityBox = new QComboBox(this);
@@ -685,7 +695,7 @@ void MainWindow::setupUI() {
         return action;
     };
     
-    addCookieOption("No cookies", "");
+    addCookieOption(tr("No cookies"), "");
     addCookieOption("Brave", "brave");
     addCookieOption("Chrome", "chrome");
     addCookieOption("Chromium", "chromium");

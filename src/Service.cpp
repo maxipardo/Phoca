@@ -36,6 +36,19 @@ Service::Service(QObject *parent) : QObject(parent) {
     connect(downloadProcess, &QProcess::readyReadStandardOutput, this, &Service::readOutput);
 }
 
+Service::~Service() {
+    stallTimer->stop();
+    killTimer->stop();
+    if (downloadProcess && downloadProcess->state() == QProcess::Running) {
+        downloadProcess->kill();
+        downloadProcess->waitForFinished(500);
+    }
+    if (thumbProcess && thumbProcess->state() == QProcess::Running) {
+        thumbProcess->kill();
+        thumbProcess->waitForFinished(500);
+    }
+}
+
 void Service::startDownload(const QString &link, const QString &location, int format, const QString &quality, const QString &conversion, bool playlist, bool savePlaylistInFolder, bool saveThumbnail, bool saveSubtitles, bool forceIPv4, const QString &cookies, const QString &cookiesFile, bool embedMetadata, const QString &customOptions) {
     QString executable = ServiceMaintainer::getServiceLocation();
     QStringList arguments;
@@ -163,6 +176,8 @@ void Service::startDownload(const QString &link, const QString &location, int fo
     arguments << link;
     
     currentPartFile.clear();
+    lastReportedPath.clear();
+    usingCookies = (!cookies.isEmpty() || !cookiesFile.isEmpty());
     partCounter = 0;
     savedSizeMiB = 0.0;
     currentPartMiB = 0.0;
@@ -193,7 +208,7 @@ void Service::readOutput() {
             qDebug() << "yt-dlp [ERROR]:" << line;
 
             DownloadError errorType = DownloadError::GenericYtdlp;
-            if (line.contains("could not find") && line.contains("cookies") || line.contains("unsupported platform")) {
+            if (usingCookies && ((line.contains("could not find") && line.contains("cookies")) || line.contains("unsupported platform"))) {
                 errorType = DownloadError::CookiesNotFound;
             } else if (line.contains("Forbidden") || line.contains("403")) {
                 errorType = DownloadError::Forbidden;
@@ -211,6 +226,7 @@ void Service::readOutput() {
         if (matchAlready.hasMatch()) {
             QString fullPath = matchAlready.captured(1);
 
+            lastReportedPath = fullPath;
             emit filePath(fullPath);
 
             QString fileName = QFileInfo(fullPath).fileName();
@@ -244,8 +260,7 @@ void Service::readOutput() {
             
             emit playlistItemUpdated(playlistStatus);
 
-            currentPartFile.clear();
-    partCounter = 0; 
+            partCounter = 0;
             continue;
         }
 
@@ -300,7 +315,12 @@ void Service::readOutput() {
                 double sizeInMiB = totalSize;
                 if (unit == "B") sizeInMiB /= (1024.0 * 1024.0);
                 else if (unit == "KiB") sizeInMiB /= 1024.0;
+                else if (unit == "KB" || unit == "kB") sizeInMiB = (totalSize * 1000.0) / (1024.0 * 1024.0);
+                else if (unit == "MB") sizeInMiB = (totalSize * 1000.0 * 1000.0) / (1024.0 * 1024.0);
                 else if (unit == "GiB") sizeInMiB *= 1024.0;
+                else if (unit == "GB") sizeInMiB = (totalSize * 1000.0 * 1000.0 * 1000.0) / (1024.0 * 1024.0);
+                else if (unit == "TiB") sizeInMiB *= 1024.0 * 1024.0;
+                else if (unit == "TB") sizeInMiB = (totalSize * 1000.0 * 1000.0 * 1000.0 * 1000.0) / (1024.0 * 1024.0);
                 currentPartMiB = sizeInMiB;
                 
                 double downloaded = (textNumber.toDouble() / 100.0) * totalSize;
@@ -332,6 +352,7 @@ void Service::readOutput() {
         if (matchFinalPath.hasMatch()) {
             QString fullPath = matchFinalPath.captured(1).trimmed();
             
+            lastReportedPath = fullPath;
             emit filePath(fullPath);
             continue;
         }
@@ -360,15 +381,23 @@ void Service::onProcessFinish(int exitCode, QProcess::ExitStatus status) {
     if (exitCode == 0) {
         currentPartFile.clear();
         double totalMiB = savedSizeMiB + currentPartMiB;
-        QString sizeStr;
-        if (totalMiB >= 1024.0) {
-            sizeStr = QString::number(totalMiB / 1024.0, 'f', 2) + " GiB";
-        } else if (totalMiB < 1.0) {
-            sizeStr = QString::number(totalMiB * 1024.0, 'f', 2) + " KiB";
-        } else {
-            sizeStr = QString::number(totalMiB, 'f', 2) + " MiB";
+        if (totalMiB <= 0.0 && !lastReportedPath.isEmpty()) {
+            QFileInfo fi(lastReportedPath);
+            if (fi.exists()) {
+                totalMiB = fi.size() / (1024.0 * 1024.0);
+            }
         }
-        emit sizeUpdated(sizeStr);
+        if (totalMiB > 0.0) {
+            QString sizeStr;
+            if (totalMiB >= 1024.0) {
+                sizeStr = QString::number(totalMiB / 1024.0, 'f', 2) + " GiB";
+            } else if (totalMiB < 1.0) {
+                sizeStr = QString::number(totalMiB * 1024.0, 'f', 2) + " KiB";
+            } else {
+                sizeStr = QString::number(totalMiB, 'f', 2) + " MiB";
+            }
+            emit sizeUpdated(sizeStr);
+        }
         emit downloadFinished(0);
     } else {
         emit errorOccurred(DownloadError::Unknown, tr("yt-dlp exited with code %1").arg(exitCode));
@@ -393,6 +422,11 @@ void Service::stopDownload() {
             downloadProcess->kill();
             downloadProcess->waitForFinished(500);
         }
+    }
+
+    if (thumbProcess && thumbProcess->state() == QProcess::Running) {
+        thumbProcess->kill();
+        thumbProcess->waitForFinished(500);
     }
 
     if (!currentPartFile.isEmpty()) {
@@ -434,29 +468,34 @@ void Service::onKillTimeout() {
 }
 
 void Service::fetchThumbnailUrl(const QString &link) {
+    if (thumbProcess && thumbProcess->state() == QProcess::Running) {
+        thumbProcess->kill();
+        thumbProcess->waitForFinished(500);
+    }
     QString executable = ServiceMaintainer::getServiceLocation();
-    QProcess *thumbProcess = new QProcess(this);
+    QProcess *proc = new QProcess(this);
+    thumbProcess = proc;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("PYTHONUTF8", "1");
     env.insert("PYTHONIOENCODING", "utf-8");
-    thumbProcess->setProcessEnvironment(env);
+    proc->setProcessEnvironment(env);
     
     QStringList args;
     args << "--no-download" << "--no-playlist" << "--print" << "thumbnail" << link;
 
-    connect(thumbProcess, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), 
-            this, [this, thumbProcess](int exitCode, QProcess::ExitStatus exitStatus) {
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), 
+            this, [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
         
         if (exitCode == 0 && exitStatus == QProcess::NormalExit) {
-            QString url = QString::fromUtf8(thumbProcess->readAllStandardOutput()).trimmed();
+            QString url = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
             qDebug() << "THUMBNAIL: " << url;
             if (!url.isEmpty()) {
                 emit thumbnailUrlReceived(url);
             }
         }
         
-        thumbProcess->deleteLater();
+        proc->deleteLater();
     });
 
-    thumbProcess->start(executable, args); 
+    proc->start(executable, args); 
 }

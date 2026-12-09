@@ -20,8 +20,14 @@
     </message>
     <message>
         <location filename="../src/About.cpp" line="40"/>
+        <location filename="../src/About.cpp" line="58"/>
         <source>Licenses</source>
         <translation>Licencias</translation>
+    </message>
+    <message>
+        <location filename="../src/About.cpp" line="59"/>
+        <source>© 2026 Máximo Pardo &lt;br&gt;&lt;br&gt;This application comes with absolutely no warranty. See the &lt;a href=&apos;https://www.gnu.org/licenses/gpl-3.0.html&apos;&gt;GNU General Public License, version 3 or later&lt;/a&gt; for details. &lt;br&gt;&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE&apos;&gt;yt-dlp&lt;/a&gt;: &lt;/b&gt;Unlicense&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://ffmpeg.org/legal.html&apos;&gt;FFmpeg &amp; FFprobe&lt;/a&gt;: &lt;/b&gt; GPL 2, LGPL 2.1 and more&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://github.com/denoland/deno/blob/main/LICENSE.md&apos;&gt;Deno&lt;/a&gt;: &lt;/b&gt;MIT License&lt;br&gt;&lt;br&gt;&lt;i&gt;Source code and license details are available on their official repositories.&lt;/i&gt;</source>
+        <translation>© 2026 Máximo Pardo &lt;br&gt;&lt;br&gt;Este programa viene con absolutamente ninguna garantía. Vea &lt;a href=&apos;https://www.gnu.org/licenses/gpl-3.0.html&apos;&gt;GNU General Public License, version 3 or later&lt;/a&gt; para más detalles. &lt;br&gt;&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE&apos;&gt;yt-dlp&lt;/a&gt;: &lt;/b&gt;Unlicense&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://ffmpeg.org/legal.html&apos;&gt;FFmpeg &amp; FFprobe&lt;/a&gt;: &lt;/b&gt; GPL 2, LGPL 2.1 y más&lt;br&gt;&lt;b&gt;&lt;a href=&apos;https://github.com/denoland/deno/blob/main/LICENSE.md&apos;&gt;Deno&lt;/a&gt;: &lt;/b&gt;MIT License&lt;br&gt;&lt;br&gt;&lt;i&gt;Los detalles sobre su código fuente y licencias se encuentran en sus respectivos repositorios.&lt;/i&gt;</translation>
     </message>
 </context>
 <context>
@@ -49,23 +55,23 @@
         <translation type="vanished">Cancelar descarga	Supr</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="97"/>
-        <location filename="../src/DownloadItem.cpp" line="395"/>
-        <location filename="../src/DownloadItem.cpp" line="406"/>
-        <location filename="../src/DownloadItem.cpp" line="409"/>
+        <location filename="../src/DownloadItem.cpp" line="155"/>
+        <location filename="../src/DownloadItem.cpp" line="567"/>
+        <location filename="../src/DownloadItem.cpp" line="576"/>
+        <location filename="../src/DownloadItem.cpp" line="579"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="98"/>
+        <location filename="../src/DownloadItem.cpp" line="156"/>
         <source>Discard</source>
         <translation>Descartar</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="148"/>
-        <location filename="../src/DownloadItem.cpp" line="165"/>
-        <location filename="../src/DownloadItem.cpp" line="179"/>
-        <location filename="../src/DownloadItem.cpp" line="628"/>
+        <location filename="../src/DownloadItem.cpp" line="211"/>
+        <location filename="../src/DownloadItem.cpp" line="228"/>
+        <location filename="../src/DownloadItem.cpp" line="242"/>
+        <location filename="../src/DownloadItem.cpp" line="816"/>
         <source>Download started</source>
         <translation>Descarga iniciada</translation>
     </message>
@@ -74,18 +80,18 @@
         <translation type="vanished">Descartar descarga	Del</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="166"/>
-        <location filename="../src/DownloadItem.cpp" line="167"/>
+        <location filename="../src/DownloadItem.cpp" line="229"/>
+        <location filename="../src/DownloadItem.cpp" line="230"/>
         <source>Already downloaded</source>
         <translation>Ya descargado</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="169"/>
+        <location filename="../src/DownloadItem.cpp" line="232"/>
         <source>Download finished</source>
         <translation>Descarga finalizada</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="176"/>
+        <location filename="../src/DownloadItem.cpp" line="239"/>
         <source>Download stopped</source>
         <translation>Descarga detenida</translation>
     </message>
@@ -94,85 +100,110 @@
         <translation type="vanished">Cookies no encontradas para el navegador seleccionado</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="226"/>
+        <location filename="../src/DownloadItem.cpp" line="297"/>
         <source>Sign in to confirm your age</source>
         <translation>Inicia sesión para confirmar tu edad</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="229"/>
+        <location filename="../src/DownloadItem.cpp" line="300"/>
         <source>Access denied (403)</source>
         <translation>Acceso denegado (403)</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="231"/>
-        <location filename="../src/DownloadItem.cpp" line="243"/>
+        <location filename="../src/DownloadItem.cpp" line="302"/>
+        <location filename="../src/DownloadItem.cpp" line="314"/>
         <source>Update yt-dlp</source>
         <translation>Actualizar yt-dlp</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="235"/>
+        <location filename="../src/DownloadItem.cpp" line="306"/>
         <source>Download failed: network timeout</source>
         <translation>Descarga fallida: tiempo límite de red</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="238"/>
+        <location filename="../src/DownloadItem.cpp" line="309"/>
         <source>Download failed: process crashed</source>
         <translation>Descarga fallida: proceso se cerró</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="241"/>
+        <location filename="../src/DownloadItem.cpp" line="312"/>
         <source>yt-dlp not found</source>
         <translation>yt-dlp no encontrado</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="180"/>
-        <location filename="../src/DownloadItem.cpp" line="253"/>
+        <location filename="../src/DownloadItem.cpp" line="243"/>
+        <location filename="../src/DownloadItem.cpp" line="324"/>
         <source>Download failed</source>
         <translation>Descarga fallida</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="162"/>
+        <location filename="../src/DownloadItem.cpp" line="97"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="../src/DownloadItem.cpp" line="99"/>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <location filename="../src/DownloadItem.cpp" line="109"/>
+        <source>Best</source>
+        <translation>Máxima</translation>
+    </message>
+    <message>
+        <location filename="../src/DownloadItem.cpp" line="225"/>
         <source>Discard download</source>
         <translation>Descartar descarga</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="222"/>
+        <location filename="../src/DownloadItem.cpp" line="288"/>
+        <source>Cookies file not found: %1</source>
+        <translation>Cookies no encontradas %1</translation>
+    </message>
+    <message>
+        <location filename="../src/DownloadItem.cpp" line="290"/>
         <source>Cookies not found for %1</source>
         <translation>Cookies no encontradas para %1</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="223"/>
+        <location filename="../src/DownloadItem.cpp" line="292"/>
+        <source>Cookies not found</source>
+        <translation>Cookies no encontradas</translation>
+    </message>
+    <message>
+        <location filename="../src/DownloadItem.cpp" line="294"/>
         <source>Clear cookies</source>
         <translation>Limpiar cookies</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="248"/>
+        <location filename="../src/DownloadItem.cpp" line="319"/>
         <source>Invalid or unsupported link</source>
         <translation>Enlace inválido o no soportado</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="339"/>
+        <location filename="../src/DownloadItem.cpp" line="512"/>
         <source>Save thumbnail...</source>
         <translation>Guardar miniatura...</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="363"/>
+        <location filename="../src/DownloadItem.cpp" line="536"/>
         <source>Delete file</source>
         <translation>Eliminar archivo</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="540"/>
-        <location filename="../src/DownloadItem.cpp" line="545"/>
+        <location filename="../src/DownloadItem.cpp" line="716"/>
+        <location filename="../src/DownloadItem.cpp" line="721"/>
         <source>Couldn&apos;t delete file</source>
         <translation>No se pudo eliminar el archivo</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="646"/>
+        <location filename="../src/DownloadItem.cpp" line="834"/>
         <source>Save thumbnail</source>
         <translation>Guardar miniatura</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="648"/>
+        <location filename="../src/DownloadItem.cpp" line="836"/>
         <source>Images (*.jpg *.jpeg *.png *.webp);;All files (*)</source>
         <translation>Imagenes (*.jpg *.jpeg *.png *.webp);;Todos los archivos (*)</translation>
     </message>
@@ -181,7 +212,7 @@
         <translation type="vanished">Descarga fallida, código de error: %1</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="209"/>
+        <location filename="../src/DownloadItem.cpp" line="274"/>
         <source>Processing...</source>
         <translation>Procesando...</translation>
     </message>
@@ -190,7 +221,7 @@
         <translation type="vanished">Proceso fallido: %1</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="327"/>
+        <location filename="../src/DownloadItem.cpp" line="500"/>
         <source>Open file location</source>
         <translation>Abrir ubicación del archivo</translation>
     </message>
@@ -199,7 +230,7 @@
         <translation type="vanished">Eliminar descarga	Supr</translation>
     </message>
     <message>
-        <location filename="../src/DownloadItem.cpp" line="41"/>
+        <location filename="../src/DownloadItem.cpp" line="46"/>
         <source>Cancel download</source>
         <translation>Cancelar descarga</translation>
     </message>
@@ -207,165 +238,198 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/MainWindow.cpp" line="582"/>
+        <location filename="../src/MainWindow.cpp" line="642"/>
         <source>Both</source>
         <translation>Ambos</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="583"/>
+        <location filename="../src/MainWindow.cpp" line="643"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="584"/>
+        <location filename="../src/MainWindow.cpp" line="644"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="585"/>
+        <location filename="../src/MainWindow.cpp" line="645"/>
         <source>Options</source>
         <translation>Opciones</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="586"/>
+        <location filename="../src/MainWindow.cpp" line="646"/>
+        <source>View</source>
+        <translation>Ver</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="647"/>
+        <source>List item size</source>
+        <translation>Tamaño de elementos</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="648"/>
         <source>SponsorBlock...</source>
         <translation>SponsorBlock...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="587"/>
+        <location filename="../src/MainWindow.cpp" line="649"/>
         <source>About</source>
         <translation>Acerca de</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="588"/>
+        <location filename="../src/MainWindow.cpp" line="650"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="589"/>
+        <location filename="../src/MainWindow.cpp" line="651"/>
         <source>Choose yt-dlp version</source>
         <translation>Elegir versión de yt-dlp</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="590"/>
+        <location filename="../src/MainWindow.cpp" line="652"/>
         <source>Custom yt-dlp options...</source>
         <translation>Opciones personalizadas de yt-dlp...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="591"/>
+        <location filename="../src/MainWindow.cpp" line="653"/>
         <source>Advanced</source>
         <translation>Avanzado</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="592"/>
+        <location filename="../src/MainWindow.cpp" line="654"/>
         <source>Browser cookies</source>
         <translation>Cookies de navegador</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="593"/>
+        <location filename="../src/MainWindow.cpp" line="655"/>
         <source>Change download location...</source>
         <translation>Cambiar carpeta de destino...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="594"/>
+        <location filename="../src/MainWindow.cpp" line="656"/>
         <source>Use yt-dlp nightly (recommended)</source>
         <translation>Usar yt-dlp nightly (recomendado)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="595"/>
+        <location filename="../src/MainWindow.cpp" line="657"/>
         <source>Use yt-dlp stable</source>
         <translation>Usar yt-dlp estable</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="597"/>
+        <location filename="../src/MainWindow.cpp" line="659"/>
         <source>Save playlists in folder</source>
         <translation>Guardar listas en carpeta</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="598"/>
+        <location filename="../src/MainWindow.cpp" line="660"/>
         <source>Save thumbnail</source>
         <translation>Guardar miniatura</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="599"/>
+        <location filename="../src/MainWindow.cpp" line="661"/>
         <source>Force IPv4 connections (Recommended)</source>
         <translation>Forzar conexión IPv4 (Recomendado)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="605"/>
-        <source>Show thumbnails on list</source>
-        <translation>Mostrar miniaturas en la lista</translation>
+        <location filename="../src/MainWindow.cpp" line="666"/>
+        <source>View thumbnails on list</source>
+        <translation>Ver miniaturas en la lista</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="679"/>
+        <source>Show thumbnails on list</source>
+        <translation type="vanished">Mostrar miniaturas en la lista</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="698"/>
+        <source>No cookies</source>
+        <translation>Sin cookies</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="744"/>
         <source>Enter link...</source>
         <translation>Ingresar enlace...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="680"/>
+        <location filename="../src/MainWindow.cpp" line="745"/>
         <source>Download</source>
         <translation>Descargar</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="682"/>
+        <location filename="../src/MainWindow.cpp" line="747"/>
         <source>Clear finished</source>
         <translation>Limpiar finalizadas</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="699"/>
-        <source>yt-dlp OTA updates disabled on Flatpak version</source>
-        <translation>Las actualizaciónes de yt-dlp en el aire están desactivadas para la versión de Flatpak</translation>
+        <location filename="../src/MainWindow.cpp" line="775"/>
+        <source>Small</source>
+        <translation>Pequeño</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="718"/>
+        <location filename="../src/MainWindow.cpp" line="776"/>
+        <source>Medium</source>
+        <translation>Mediano</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="777"/>
+        <source>Large</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>yt-dlp OTA updates disabled on Flatpak version</source>
+        <translation type="vanished">Las actualizaciónes de yt-dlp en el aire están desactivadas para la versión de Flatpak</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="800"/>
         <source>Subtitles</source>
         <translation>Subtítulos</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="722"/>
+        <location filename="../src/MainWindow.cpp" line="804"/>
         <source>Metadata</source>
         <translation>Metadatos</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="80"/>
+        <location filename="../src/MainWindow.cpp" line="90"/>
         <source>[yt-dlp] Downloading...</source>
         <translation>[yt-dlp] Descargando...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="85"/>
+        <location filename="../src/MainWindow.cpp" line="97"/>
         <source>[yt-dlp] Downloaded successfully</source>
         <translation>[yt-dlp] Descargado exitosamente</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="88"/>
+        <location filename="../src/MainWindow.cpp" line="101"/>
         <source>[yt-dlp] Download failed: Network error</source>
         <translation>[yt-dlp] Descarga fallida: Error de red</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="93"/>
+        <location filename="../src/MainWindow.cpp" line="106"/>
         <source>[yt-dlp] Download failed: Engine file in use, or need permissions to write</source>
         <translation>[yt-dlp] Descarga fallida: Servicio en uso o se necesitan permisos de escritura</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="95"/>
+        <location filename="../src/MainWindow.cpp" line="108"/>
         <source>[yt-dlp] Download failed: Need permissions to write</source>
         <translation>[yt-dlp] Descarga fallida: Necesita permisos de escritura</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="337"/>
-        <location filename="../src/MainWindow.cpp" line="396"/>
+        <location filename="../src/MainWindow.cpp" line="375"/>
+        <location filename="../src/MainWindow.cpp" line="441"/>
         <source>Warning</source>
         <translation>Aviso</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="338"/>
+        <location filename="../src/MainWindow.cpp" line="376"/>
         <source>There is a download in progress.
 Are you sure you want to close Phoca?
 The download will be cancelled.</source>
         <translation>Hay una descarga en proceso. ¿Estás seguro que quieres cerrar Phoca? La descarga será cancelada</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="397"/>
+        <location filename="../src/MainWindow.cpp" line="442"/>
         <source>Are you sure you want to change this setting?
 Most users will only need IPv4 and downloads may have issues when disabled depending on the network configuration</source>
         <translation>¿Estás seguro que quieres cambiar esta configuración?
@@ -376,56 +440,57 @@ La mayoría de usuarios sólo necesita IPv4 y las descargas pueden tener problem
         <translation type="vanished">Detener descarga</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="683"/>
+        <location filename="../src/MainWindow.cpp" line="755"/>
         <source>Update yt-dlp</source>
         <translation>Actualizar yt-dlp</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="546"/>
-        <location filename="../src/MainWindow.cpp" line="552"/>
-        <location filename="../src/MainWindow.cpp" line="558"/>
-        <location filename="../src/MainWindow.cpp" line="710"/>
+        <location filename="../src/MainWindow.cpp" line="607"/>
+        <location filename="../src/MainWindow.cpp" line="613"/>
+        <location filename="../src/MainWindow.cpp" line="619"/>
+        <location filename="../src/MainWindow.cpp" line="792"/>
         <source>Best</source>
         <translation>Máxima</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="447"/>
+        <location filename="../src/MainWindow.cpp" line="508"/>
         <source>Choose cookies file</source>
         <translation>Elegir archivo de cookies</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="448"/>
+        <location filename="../src/MainWindow.cpp" line="509"/>
         <source>Text Files (*.txt);;All Files (*)</source>
         <translation>Archivos de texto (*.txt);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="456"/>
-        <location filename="../src/MainWindow.cpp" line="458"/>
-        <location filename="../src/MainWindow.cpp" line="601"/>
+        <location filename="../src/MainWindow.cpp" line="517"/>
+        <location filename="../src/MainWindow.cpp" line="519"/>
+        <location filename="../src/MainWindow.cpp" line="663"/>
         <source>Cookies file: %1</source>
         <translation>Archivo de cookies: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="468"/>
-        <location filename="../src/MainWindow.cpp" line="601"/>
+        <location filename="../src/MainWindow.cpp" line="262"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
+        <location filename="../src/MainWindow.cpp" line="663"/>
         <source>Load cookies from file...</source>
         <translation>Cargar cookies de archivo...</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="470"/>
+        <location filename="../src/MainWindow.cpp" line="531"/>
         <source>Cookies file cleared</source>
         <translation>Archivo de cookies limpiado</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="544"/>
-        <location filename="../src/MainWindow.cpp" line="550"/>
-        <location filename="../src/MainWindow.cpp" line="556"/>
-        <location filename="../src/MainWindow.cpp" line="715"/>
+        <location filename="../src/MainWindow.cpp" line="605"/>
+        <location filename="../src/MainWindow.cpp" line="611"/>
+        <location filename="../src/MainWindow.cpp" line="617"/>
+        <location filename="../src/MainWindow.cpp" line="797"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="76"/>
+        <location filename="../src/MainWindow.cpp" line="86"/>
         <source>Download location: %1</source>
         <translation>Ubicación de descarga: %1</translation>
     </message>
@@ -446,17 +511,17 @@ La mayoría de usuarios sólo necesita IPv4 y las descargas pueden tener problem
         <translation type="vanished">Descarga fallida: Faltan permisos de escritura</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="127"/>
+        <location filename="../src/MainWindow.cpp" line="138"/>
         <source>Choose where to save files</source>
         <translation>Elegir carpeta de destino</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="177"/>
+        <location filename="../src/MainWindow.cpp" line="191"/>
         <source>Playlist detected</source>
         <translation>Lista de reproducción detectada</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="179"/>
+        <location filename="../src/MainWindow.cpp" line="193"/>
         <source>This link contains a playlist.
 Download the whole list?
 Thumbnails will not be saved</source>
@@ -465,7 +530,7 @@ Thumbnails will not be saved</source>
 Las miniaturas no se guardarán</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="181"/>
+        <location filename="../src/MainWindow.cpp" line="195"/>
         <source>This link contains a playlist.
 Download the whole list?</source>
         <translation>Este enlace contiene una lista.
@@ -503,7 +568,7 @@ Download the whole list?</source>
         <translation type="vanished">Original</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="373"/>
+        <location filename="../src/Service.cpp" line="410"/>
         <source>Couldn&apos;t find yt-dlp</source>
         <translation>No se encontró yt-dlp</translation>
     </message>
@@ -512,44 +577,44 @@ Download the whole list?</source>
         <translation type="vanished">Error inesperado</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="274"/>
-        <location filename="../src/Service.cpp" line="287"/>
+        <location filename="../src/Service.cpp" line="296"/>
+        <location filename="../src/Service.cpp" line="309"/>
         <source>Downloading...</source>
         <translation>Descargando...</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="228"/>
+        <location filename="../src/Service.cpp" line="250"/>
         <source>Already downloaded</source>
         <translation>Ya descargado</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="276"/>
-        <location filename="../src/Service.cpp" line="287"/>
+        <location filename="../src/Service.cpp" line="298"/>
+        <location filename="../src/Service.cpp" line="309"/>
         <source>Downloading audio...</source>
         <translation>Descargando audio...</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="317"/>
+        <location filename="../src/Service.cpp" line="344"/>
         <source>Processing...</source>
         <translation>Procesando...</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="342"/>
+        <location filename="../src/Service.cpp" line="370"/>
         <source>Download killed after network timeout</source>
         <translation>Descarga cancelada por límite de tiempo de red</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="348"/>
+        <location filename="../src/Service.cpp" line="376"/>
         <source>yt-dlp process crashed</source>
         <translation>Proceso yt-dlp se cerró</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="366"/>
+        <location filename="../src/Service.cpp" line="403"/>
         <source>yt-dlp exited with code %1</source>
         <translation>yt-dlp terminó con código %1</translation>
     </message>
     <message>
-        <location filename="../src/Service.cpp" line="375"/>
+        <location filename="../src/Service.cpp" line="412"/>
         <source>Process error: %1</source>
         <translation>Error de proceso: %1</translation>
     </message>

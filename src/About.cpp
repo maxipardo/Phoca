@@ -55,12 +55,12 @@ About::About(QWidget *parent) : QDialog(parent) {
     });
     
     connect(licensesButton, &QPushButton::clicked, this, [this]() {
-        QMessageBox::about(this, "Licenses", 
-            "© 2026 Máximo Pardo <br><br>"
+        QMessageBox::about(this, tr("Licenses"), 
+            tr("© 2026 Máximo Pardo <br><br>"
             "This application comes with absolutely no warranty. See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, version 3 or later</a> for details. <br><br>"
             "<b><a href='https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE'>yt-dlp</a>: </b>Unlicense<br>"
             "<b><a href='https://ffmpeg.org/legal.html'>FFmpeg & FFprobe</a>: </b> GPL 2, LGPL 2.1 and more<br>"
             "<b><a href='https://github.com/denoland/deno/blob/main/LICENSE.md'>Deno</a>: </b>MIT License<br><br>"
-            "<i>Source code and license details are available on their official repositories.</i>");
+            "<i>Source code and license details are available on their official repositories.</i>"));
     });
 }

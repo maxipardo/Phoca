@@ -55,6 +55,8 @@ DownloadItem::DownloadItem (const DownloadConfig &config, QWidget *parent) : QWi
         m_formatLabel->setPixmap(QIcon::fromTheme(QIcon::ThemeIcon::CameraVideo).pixmap(18, 18));
     } else if (config.format == 2) {
         m_formatLabel->setPixmap(QIcon::fromTheme(QIcon::ThemeIcon::AudioVolumeHigh).pixmap(18, 18));
+    } else {
+        m_formatLabel->setVisible(false);
     }
     
     m_titleLabel = new QLabel(this);
@@ -282,7 +284,13 @@ void DownloadItem::onError(DownloadError error, QString detail) {
 
         switch (error) {
         case DownloadError::CookiesNotFound:
-            updateTitleText(tr("Cookies not found for %1").arg(m_ServiceConfig.cookies));
+            if (!m_ServiceConfig.cookiesFile.isEmpty()) {
+                updateTitleText(tr("Cookies file not found: %1").arg(QFileInfo(m_ServiceConfig.cookiesFile).fileName()));
+            } else if (!m_ServiceConfig.cookies.isEmpty()) {
+                updateTitleText(tr("Cookies not found for %1").arg(m_ServiceConfig.cookies));
+            } else {
+                updateTitleText(tr("Cookies not found"));
+            }
             m_restartButton->setText(tr("Clear cookies"));
             break;
         case DownloadError::AgeVerification:
@@ -502,7 +510,7 @@ void DownloadItem::contextMenuEvent(QContextMenuEvent *event) {
 
     if (!m_ServiceConfig.saveThumbnail) {
         QAction *saveThumbnailAction = menu->addAction(tr("Save thumbnail..."));
-        QIcon saveThumbnailIcon = QIcon::fromTheme("document-save");
+        QIcon saveThumbnailIcon = QIcon::fromTheme(QIcon::ThemeIcon::DocumentSave);
         saveThumbnailAction->setIcon(saveThumbnailIcon);
         saveThumbnailAction->setEnabled(!m_thumbnailUrl.isEmpty());
         connect(saveThumbnailAction, &QAction::triggered, this, &DownloadItem::saveThumbnail);
@@ -572,10 +580,13 @@ void DownloadItem::retryDownload() {
     m_lastError = DownloadError::None;
     m_downloadFinishedState = false;
     m_toolTipErrors = "";
+    m_fullFilePath.clear();
+    m_downloadedSize.clear();
+    m_sizeLabel->clear();
     m_infoIcon->setVisible(false);
     m_restartButton->setVisible(false);
     m_discardButton->setVisible(false);
-    m_sizeLabel->setVisible(!m_sizeLabel->text().isEmpty());
+    m_sizeLabel->setVisible(false);
     updateDetailsVisibility();
     m_progressBar->setVisible(true);
     m_progressBar->setValue(0);
@@ -766,7 +777,7 @@ void DownloadItem::changeThumbnailVisibility(bool enabled) {
     m_ServiceConfig.thumbnailVisibility = enabled;
     if (!m_thumbnailLabel->pixmap().isNull()) {
         m_thumbnailLabel->setVisible(enabled);
-        m_formatLabel->setVisible(!enabled);
+        m_formatLabel->setVisible(!enabled && m_ServiceConfig.format >= 1);
     }
     QTimer::singleShot(0, this, &DownloadItem::updateElidedText);
 }
@@ -775,7 +786,7 @@ void DownloadItem::updateConfig(const DownloadConfig &config) {
     m_ServiceConfig.cookies = config.cookies;
     m_ServiceConfig.cookiesFile = config.cookiesFile;
     m_ServiceConfig.forceIPv4 = config.forceIPv4;
-    m_ServiceConfig.saveThumbnail = config.saveThumbnail;
+    m_ServiceConfig.saveThumbnail = config.saveThumbnail && !m_ServiceConfig.playlist;
     m_ServiceConfig.saveSubtitles = config.saveSubtitles;
     m_ServiceConfig.thumbnailVisibility = config.thumbnailVisibility;
     m_ServiceConfig.customOptions = config.customOptions;

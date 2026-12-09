@@ -14,16 +14,19 @@
 #include <QFileInfo>
 #include <QCoreApplication>
 #include <QTimer>
+#include <QPointer>
 
 class Service : public QObject {
 Q_OBJECT
 public:
     explicit Service(QObject *parent = nullptr);
+    ~Service() override;
     void startDownload(const QString &link, const QString &location, int format, const QString &quality, const QString &conversion, bool playlist, bool savePlaylistInFolder, bool saveThumbnail, bool saveSubtitles, bool forceIPv4, const QString &cookies, const QString &cookiesFile, bool embedMetadata, const QString &customOptions);
     void stopDownload();
     void fetchThumbnailUrl(const QString &link);
 private:
     QProcess *downloadProcess;
+    QPointer<QProcess> thumbProcess;
     QTimer *stallTimer;
     QTimer *killTimer;
     int partCounter;
@@ -33,7 +36,9 @@ private:
     bool stallEmitted = false;
     bool killedByTimeout = false;
     bool processingPhase = false;
+    bool usingCookies = false;
     QString currentPartFile;
+    QString lastReportedPath;
 
     void resetStallTimer();
 private slots:
