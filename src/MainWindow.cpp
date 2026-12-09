@@ -34,6 +34,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_nightlyService = settings.value("nightlyService", true).toBool();
     m_forceIPv4 = settings.value("IPv4", true).toBool();
     m_thumbnailVisibility = settings.value("thumbnailVisibility", true).toBool();
+    m_lockVerticalLayout = settings.value("lockVerticalLayout", false).toBool();
     m_itemHeight = settings.value("itemHeight", 35).toInt();
     if (m_itemHeight != 28 && m_itemHeight != 35 && m_itemHeight != 43) {
         m_itemHeight = 35;
@@ -79,6 +80,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     this->statusBar()->addPermanentWidget(m_getEngineButton);
 #endif
     updateLocationLabel();
+    updateResponsiveLayout();
 }
     
 void MainWindow::updateLocationLabel() {
@@ -392,6 +394,29 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     
     event->accept(); 
 }
+
+void MainWindow::resizeEvent(QResizeEvent *event) {
+    QMainWindow::resizeEvent(event);
+    updateResponsiveLayout();
+}
+
+void MainWindow::updateResponsiveLayout() {
+    bool wide = (!m_lockVerticalLayout && width() >= 850);
+    if (wide == m_isWideLayout) {
+        return;
+    }
+    m_isWideLayout = wide;
+
+    if (wide) {
+        m_layout->setDirection(QBoxLayout::LeftToRight);
+        m_layout->setAlignment(m_controlsWidget, Qt::AlignTop);
+        m_controlsWidget->setMaximumWidth(500);
+    } else {
+        m_layout->setDirection(QBoxLayout::TopToBottom);
+        m_layout->setAlignment(m_controlsWidget, Qt::Alignment());
+        m_controlsWidget->setMaximumWidth(QWIDGETSIZE_MAX);
+    }
+}
         
 void MainWindow::clearFinishedDownloads() {
     for (int i = m_list->count() - 1; i >= 0; --i) {
@@ -473,6 +498,14 @@ void MainWindow::changeThumbnailVisibility() {
     
     QSettings settings;
     settings.setValue("thumbnailVisibility", m_thumbnailVisibility);
+}
+
+void MainWindow::changeLockVerticalLayout() {
+    m_lockVerticalLayout = m_lockVerticalLayoutAction->isChecked();
+    updateResponsiveLayout();
+
+    QSettings settings;
+    settings.setValue("lockVerticalLayout", m_lockVerticalLayout);
 }
 
 void MainWindow::changeItemHeight(int height) {
@@ -582,6 +615,7 @@ void MainWindow::setupConnections() {
     connect(m_chooseLocationAction, &QAction::triggered, this, &MainWindow::changeLocation);
     connect(m_forceIPv4Action, &QAction::triggered, this, &MainWindow::changeForceIPv4);
     connect(m_thumbnailVisibilityAction, &QAction::triggered, this, &MainWindow::changeThumbnailVisibility);
+    connect(m_lockVerticalLayoutAction, &QAction::triggered, this, &MainWindow::changeLockVerticalLayout);
     connect(m_aboutAction, &QAction::triggered, this,  &MainWindow::aboutPage);
     connect(m_quitAction, &QAction::triggered, this, &QWidget::close);
     connect(m_sponsorBlockAction, &QAction::triggered, this,  &MainWindow::sponsorBlockPage);
@@ -629,7 +663,11 @@ void MainWindow::setupConnections() {
 
 void MainWindow::setupUI() {
     m_centralWidget = new QWidget(this);
-    m_layout = new QVBoxLayout(m_centralWidget);
+    m_layout = new QBoxLayout(QBoxLayout::TopToBottom, m_centralWidget);
+    m_controlsWidget = new QWidget(m_centralWidget);
+    m_controlsLayout = new QVBoxLayout(m_controlsWidget);
+    m_listWidget = new QWidget(m_centralWidget);
+    m_listLayout = new QVBoxLayout(m_listWidget);
     m_linkLayout = new QHBoxLayout();
     m_optionsLayout = new QHBoxLayout();
     m_linkBox = new QLineEdit(m_centralWidget);
@@ -664,13 +702,14 @@ void MainWindow::setupUI() {
         this);
     m_cookiesGroup = new QActionGroup(this);
     m_thumbnailVisibilityAction = new QAction(tr("View thumbnails on list"), this);
+    m_lockVerticalLayoutAction = new QAction(tr("Lock vertical layout"), this);
     m_itemSizeGroup = new QActionGroup(this);
     m_bottomLayout = new QHBoxLayout();
     m_qualityBox = new QComboBox(this);
     m_conversionBox = new QComboBox(this);
     m_subtitlesBox = new QCheckBox(this);
     m_metadataBox = new QCheckBox(this);
-    m_spacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
+    m_spacer = new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum);
     m_locationLabel = new QLabel(this);
 
     m_deleteAction->setShortcut(QKeySequence::Delete);
@@ -724,6 +763,8 @@ void MainWindow::setupUI() {
     
     m_thumbnailVisibilityAction->setCheckable(true);
     m_thumbnailVisibilityAction->setChecked(m_thumbnailVisibility);
+    m_lockVerticalLayoutAction->setCheckable(true);
+    m_lockVerticalLayoutAction->setChecked(m_lockVerticalLayout);
     
     m_optionsMenu->addAction(m_savePlaylistInFolderAction);
     m_buildMenu->addAction(m_chooseNightlyAction);
@@ -762,6 +803,7 @@ void MainWindow::setupUI() {
     /* View menu */
 
     m_viewMenu->addAction(m_thumbnailVisibilityAction);
+    m_viewMenu->addAction(m_lockVerticalLayoutAction);
     m_viewMenu->addMenu(m_itemSizeMenu);
 
     auto addItemSizeOption = [this](const QString &label, int height) {
@@ -776,10 +818,13 @@ void MainWindow::setupUI() {
     addItemSizeOption(tr("Medium"), 35);
     addItemSizeOption(tr("Large"), 43);
 
+    m_controlsLayout->setContentsMargins(0, 0, 0, 0);
+    m_listLayout->setContentsMargins(0, 0, 0, 0);
+
     // Row 1: Link input + Download button
     m_linkLayout->addWidget(m_linkBox);
     m_linkLayout->addWidget(m_downloadButton);
-    m_layout->addLayout(m_linkLayout);
+    m_controlsLayout->addLayout(m_linkLayout);
 
     // Row 2: Format & quality options
     m_bothButton->setChecked(true);
@@ -807,16 +852,19 @@ void MainWindow::setupUI() {
     m_optionsLayout->addWidget(m_metadataBox);
 
     m_optionsLayout->addItem(m_spacer);
-    m_layout->addLayout(m_optionsLayout);
+    m_controlsLayout->addLayout(m_optionsLayout);
 
     // Row 3: Downloads list
-    m_layout->addWidget(m_list);
+    m_listLayout->addWidget(m_list);
 
     // Row 4: Bottom actions
     m_clearFinishedButton->setEnabled(false);
     m_bottomLayout->addWidget(m_clearFinishedButton, 1);
     m_bottomLayout->addStretch(1);
-    m_layout->addLayout(m_bottomLayout);
+    m_listLayout->addLayout(m_bottomLayout);
+
+    m_layout->addWidget(m_controlsWidget, 0);
+    m_layout->addWidget(m_listWidget, 1);
 
     // Shortcuts
     m_chooseLocationAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));

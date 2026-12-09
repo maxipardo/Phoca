@@ -44,9 +44,14 @@ public:
 private:
     void setupConnections();
     void setupUI();
+    void updateResponsiveLayout();
 
     QWidget *m_centralWidget;
-    QVBoxLayout *m_layout;
+    QBoxLayout *m_layout;
+    QWidget *m_controlsWidget;
+    QVBoxLayout *m_controlsLayout;
+    QWidget *m_listWidget;
+    QVBoxLayout *m_listLayout;
     QHBoxLayout *m_linkLayout;
     QHBoxLayout *m_optionsLayout;
     QHBoxLayout *m_bottomLayout;
@@ -90,6 +95,7 @@ private:
     QActionGroup *m_cookiesGroup;
 
     QAction *m_thumbnailVisibilityAction;
+    QAction *m_lockVerticalLayoutAction;
     QActionGroup *m_itemSizeGroup;
 
     QString m_downloadLocation;
@@ -100,6 +106,7 @@ private:
     bool m_nightlyService;
     bool m_forceIPv4;
     bool m_thumbnailVisibility;
+    bool m_lockVerticalLayout;
     int m_itemHeight;
     QString m_cookies;
     QDateTime m_lastEngineUpdate;
@@ -107,8 +114,10 @@ private:
     QLabel *m_locationLabel;
     
     int m_lastLength = 0;
+    bool m_isWideLayout = false;
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
     
 private slots:
     void getServiceSlot();
@@ -131,6 +140,7 @@ private slots:
     void sponsorBlockPage();
     void aboutPage();
     void changeThumbnailVisibility();
+    void changeLockVerticalLayout();
     void changeItemHeight(int height);
     void changeCookies(const QString &browser);
     void setGetEngineButton();
