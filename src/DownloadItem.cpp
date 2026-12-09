@@ -53,24 +53,75 @@ DownloadItem::DownloadItem (const DownloadConfig &config, QWidget *parent) : QWi
     }
     
     m_titleLabel = new QLabel(this);
-    m_titleLabel->setMinimumWidth(50); 
+    m_titleLabel->setMinimumWidth(50);
+    m_titleLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_titleLabel->setContentsMargins(4, 0, 0, 0);
+    m_titleLabel->installEventFilter(this);
     
     m_thumbnailLabel = new QLabel(this);
     m_thumbnailLabel->setVisible(false);
     m_thumbnailLabel->setFixedSize(0, 0);
     
     m_sizeLabel = new QLabel(this);
+    m_sizeLabel->setVisible(false);
     m_progressBar = new QProgressBar(this);
     m_progressBar->setTextVisible(false);
     
     m_percentageLabel = new QLabel(this);
     
-    QHBoxLayout *layout = new QHBoxLayout(this);
+    m_mainLayout = new QHBoxLayout(this);
     QHBoxLayout *failLayout = new QHBoxLayout();
+    m_titleLayout = new QVBoxLayout();
+    m_detailsWidget = new QWidget(this);
+    m_detailsLayout = new QHBoxLayout(m_detailsWidget);
     
-    layout->setContentsMargins(2, 0, 6, 0);
+    m_mainLayout->setContentsMargins(2, 0, 6, 0);
     failLayout->setSpacing(0);
+    m_titleLayout->setContentsMargins(0, 0, 0, 0);
+    m_titleLayout->setSpacing(0);
+    m_detailsLayout->setContentsMargins(4, 0, 0, 0);
+    m_detailsLayout->setSpacing(4);
+
+    m_detailsDotLabel = new QLabel("•", m_detailsWidget);
+    m_detailsDotLabel->setVisible(false);
+
+    m_formatTextLabel = new QLabel(m_detailsWidget);
+    if (config.format == 1) {
+        m_formatTextLabel->setText(tr("Video"));
+    } else if (config.format == 2) {
+        m_formatTextLabel->setText(tr("Audio"));
+    } else {
+        m_formatTextLabel->setVisible(false);
+    }
+
+    m_qualityDotLabel = new QLabel("•", m_detailsWidget);
+    m_qualityDotLabel->setVisible(false);
+
+    m_qualityLabel = new QLabel(m_detailsWidget);
+    if (config.quality.isEmpty() || config.quality == "0") {
+        m_qualityLabel->setText(tr("Best"));
+    } else {
+        m_qualityLabel->setText(config.quality);
+    }
+
+    m_conversionDotLabel = new QLabel("•", m_detailsWidget);
+    m_conversionDotLabel->setVisible(false);
+
+    m_conversionLabel = new QLabel(m_detailsWidget);
+    if (!config.conversion.isEmpty() && config.conversion != "0") {
+        m_conversionLabel->setText(config.conversion);
+    } else {
+        m_conversionLabel->setVisible(false);
+    }
+
+    m_detailsLayout->addWidget(m_detailsDotLabel);
+    m_detailsLayout->addWidget(m_formatTextLabel);
+    m_detailsLayout->addWidget(m_qualityDotLabel);
+    m_detailsLayout->addWidget(m_qualityLabel);
+    m_detailsLayout->addWidget(m_conversionDotLabel);
+    m_detailsLayout->addWidget(m_conversionLabel);
+    m_detailsLayout->addStretch(1);
+    m_detailsWidget->setVisible(false);
     
     m_infoIcon = new QLabel(this);
     
@@ -97,21 +148,26 @@ DownloadItem::DownloadItem (const DownloadConfig &config, QWidget *parent) : QWi
     m_restartButton->setText(tr("Retry"));
     m_discardButton->setText(tr("Discard"));
     
-    layout->addWidget(m_thumbnailLabel);
+    m_titleLayout->addWidget(m_titleLabel);
+    m_titleLayout->addWidget(m_detailsWidget);
+
+    m_mainLayout->addWidget(m_thumbnailLabel);
     if (config.format >= 1) {
-        layout->addWidget(m_formatLabel);
+        m_mainLayout->addWidget(m_formatLabel);
     }
-    layout->addWidget(m_titleLabel, 3); 
-    layout->addWidget(m_infoIcon);
-    layout->addLayout(failLayout);
+    m_mainLayout->addLayout(m_titleLayout, 3);
+    m_mainLayout->addWidget(m_infoIcon);
+    m_mainLayout->addLayout(failLayout);
     failLayout->addWidget(m_restartButton, 1);
     failLayout->addWidget(m_discardButton, 1);
-    layout->addWidget(m_sizeLabel);
-    layout->addWidget(m_progressBar, 1);
-    layout->addWidget(m_percentageLabel);
+    m_mainLayout->addWidget(m_sizeLabel);
+    m_mainLayout->addWidget(m_progressBar, 1);
+    m_mainLayout->addWidget(m_percentageLabel);
     
     m_percentageLabel->setVisible(false);
-    m_percentageLabel->setMargin(4);
+    m_percentageLabel->setContentsMargins(4, 0, 4, 0);
+
+    setItemHeight(m_itemHeight);
     
     m_downloadLocation = config.downloadLocation;
     m_downloadPhase = "";
@@ -196,6 +252,8 @@ void DownloadItem::downloadProgress(int percentage) {
 void DownloadItem::onSizeUpdated(QString cleanSize) {
     m_downloadedSize = cleanSize;
     m_sizeLabel->setText(m_downloadedSize);
+    m_sizeLabel->setVisible(!m_downloadedSize.isEmpty() && m_restartButton->isHidden());
+    updateDetailsVisibility();
 }
 
 void DownloadItem::onTitleUpdated(QString title) {
@@ -278,6 +336,7 @@ void DownloadItem::showErrorState() {
 
     m_discardButton->setVisible(true);
     m_sizeLabel->setVisible(false);
+    updateDetailsVisibility();
     m_progressBar->setVisible(false);
     m_percentageLabel->setVisible(false);
     QTimer::singleShot(0, this, &DownloadItem::updateElidedText);
@@ -302,6 +361,103 @@ void DownloadItem::updateTitleText(const QString &text) {
     updateElidedText();
 }
 
+void DownloadItem::setItemHeight(int height) {
+    m_itemHeight = qMax(height, 20);
+    QMargins m = layout()->contentsMargins();
+    int availableHeight = qMax(16, m_itemHeight - m.top() - m.bottom());
+    bool twoRowMode = (m_itemHeight >= 35);
+
+    int maxButtonHeight = qMax(16, qMin(availableHeight - 2, 28));
+    m_restartButton->setMaximumHeight(maxButtonHeight);
+    m_discardButton->setMaximumHeight(maxButtonHeight);
+    m_progressBar->setMaximumHeight(availableHeight);
+
+    bool sizeWasVisible = !m_sizeLabel->isHidden();
+
+    if (twoRowMode) {
+        if (m_detailsLayout->indexOf(m_sizeLabel) == -1) {
+            m_mainLayout->removeWidget(m_sizeLabel);
+            m_detailsLayout->insertWidget(0, m_sizeLabel);
+            m_sizeLabel->setVisible(sizeWasVisible);
+        }
+        QFont smallFont = font();
+        if (smallFont.pointSizeF() > 0) {
+            smallFont.setPointSizeF(qMax(smallFont.pointSizeF() - 1.5, 7.0));
+        } else if (smallFont.pixelSize() > 0) {
+            smallFont.setPixelSize(qMax(smallFont.pixelSize() - 2, 9));
+        }
+        m_sizeLabel->setFont(smallFont);
+        m_detailsDotLabel->setFont(smallFont);
+        m_qualityDotLabel->setFont(smallFont);
+        m_qualityLabel->setFont(smallFont);
+        m_conversionDotLabel->setFont(smallFont);
+        m_conversionLabel->setFont(smallFont);
+        QFont boldSmallFont = smallFont;
+        boldSmallFont.setBold(true);
+        m_formatTextLabel->setFont(boldSmallFont);
+    } else {
+        if (m_mainLayout->indexOf(m_sizeLabel) == -1) {
+            m_detailsLayout->removeWidget(m_sizeLabel);
+            int progressIdx = m_mainLayout->indexOf(m_progressBar);
+            m_mainLayout->insertWidget(progressIdx, m_sizeLabel);
+            m_sizeLabel->setVisible(sizeWasVisible);
+        }
+        m_sizeLabel->setFont(font());
+    }
+
+    updateDetailsVisibility();
+    updateThumbnailPixmap();
+    updateGeometry();
+    QTimer::singleShot(0, this, &DownloadItem::updateElidedText);
+}
+
+void DownloadItem::updateDetailsVisibility() {
+    bool twoRowMode = (m_itemHeight >= 35);
+    bool inErrorState = !m_restartButton->isHidden();
+
+    bool hasSize = !m_sizeLabel->isHidden() && !m_sizeLabel->text().isEmpty();
+    bool hasFormatText = !m_formatTextLabel->isHidden() && !m_formatTextLabel->text().isEmpty();
+    bool hasQuality = !m_qualityLabel->isHidden() && !m_qualityLabel->text().isEmpty();
+    bool hasConversion = !m_conversionLabel->isHidden() && !m_conversionLabel->text().isEmpty();
+    m_detailsDotLabel->setVisible(twoRowMode && !inErrorState && hasSize && hasFormatText);
+    m_qualityDotLabel->setVisible(twoRowMode && !inErrorState && hasQuality && (hasSize || hasFormatText));
+    m_conversionDotLabel->setVisible(twoRowMode && !inErrorState && hasConversion && (hasSize || hasFormatText || hasQuality));
+
+    bool hasDetails = false;
+    if (twoRowMode && !inErrorState) {
+        for (int i = 0; i < m_detailsLayout->count(); ++i) {
+            if (QWidget *w = m_detailsLayout->itemAt(i)->widget()) {
+                if (w == m_detailsDotLabel || w == m_qualityDotLabel || w == m_conversionDotLabel) {
+                    continue;
+                }
+                if (!w->isHidden()) {
+                    if (auto *lbl = qobject_cast<QLabel*>(w)) {
+                        if (!lbl->text().isEmpty()) {
+                            hasDetails = true;
+                            break;
+                        }
+                    } else {
+                        hasDetails = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    m_detailsWidget->setVisible(hasDetails);
+}
+
+QSize DownloadItem::sizeHint() const {
+    return QSize(0, m_itemHeight);
+}
+
+bool DownloadItem::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == m_titleLabel && event->type() == QEvent::Resize) {
+        updateElidedText();
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 void DownloadItem::resizeEvent(QResizeEvent *event) {
     QWidget::resizeEvent(event); 
     updateElidedText();          
@@ -311,9 +467,13 @@ void DownloadItem::updateElidedText() {
     if (m_fullTitle.isEmpty()) return;
     
     QFontMetrics metrics(m_titleLabel->font());
-    QString elidedTitle = metrics.elidedText(m_fullTitle, Qt::ElideRight, m_titleLabel->width());
-    
-    m_titleLabel->setText(elidedTitle);
+    int availableWidth = m_titleLabel->contentsRect().width();
+    if (availableWidth <= 0) return;
+
+    QString elidedTitle = metrics.elidedText(m_fullTitle, Qt::ElideRight, availableWidth);
+    if (m_titleLabel->text() != elidedTitle) {
+        m_titleLabel->setText(elidedTitle);
+    }
 }
 
 // Context menu actions
@@ -410,7 +570,8 @@ void DownloadItem::retryDownload() {
     m_infoIcon->setVisible(false);
     m_restartButton->setVisible(false);
     m_discardButton->setVisible(false);
-    m_sizeLabel->setVisible(true);
+    m_sizeLabel->setVisible(!m_sizeLabel->text().isEmpty());
+    updateDetailsVisibility();
     m_progressBar->setVisible(true);
     m_progressBar->setValue(0);
     m_percentageLabel->setVisible(true);
@@ -569,11 +730,8 @@ void DownloadItem::onThumbnailUrlReceived(const QString &link) {
             
             QPixmap pixmap;
             if (pixmap.loadFromData(imageData)) {
-                int targetHeight = qMin(this->height(), 120);
-                QPixmap scaledPixmap = pixmap.scaledToHeight(targetHeight, Qt::SmoothTransformation);
-                
-                m_thumbnailLabel->setFixedSize(scaledPixmap.size());
-                m_thumbnailLabel->setPixmap(scaledPixmap);
+                m_originalThumbnail = pixmap;
+                updateThumbnailPixmap();
                 if (m_ServiceConfig.thumbnailVisibility) {
                     m_thumbnailLabel->setVisible(true);
                     m_formatLabel->setVisible(false);
@@ -584,6 +742,17 @@ void DownloadItem::onThumbnailUrlReceived(const QString &link) {
             qDebug() << "Failed downloading thumbnail:" << reply->errorString();
         }
     });
+}
+
+void DownloadItem::updateThumbnailPixmap() {
+    if (m_originalThumbnail.isNull()) {
+        return;
+    }
+    QMargins m = layout()->contentsMargins();
+    int targetHeight = qMax(1, m_itemHeight - m.top() - m.bottom());
+    QPixmap scaledPixmap = m_originalThumbnail.scaledToHeight(targetHeight, Qt::SmoothTransformation);
+    m_thumbnailLabel->setFixedSize(scaledPixmap.size());
+    m_thumbnailLabel->setPixmap(scaledPixmap);
 }
 
 void DownloadItem::changeThumbnailVisibility(bool enabled) {
