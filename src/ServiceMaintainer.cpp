@@ -27,6 +27,13 @@ ServiceMaintainer::ServiceMaintainer(QObject *parent) : QObject(parent) {
 #endif
 }
 
+ServiceMaintainer::~ServiceMaintainer() {
+  if (versionProcess && versionProcess->state() == QProcess::Running) {
+      versionProcess->kill();
+      versionProcess->waitForFinished(500);
+  }
+}
+
 void ServiceMaintainer::getService(bool nightly) {
 #ifdef FLATPAK_BUILD
 Q_UNUSED(nightly);
@@ -43,6 +50,11 @@ Q_UNUSED(nightly);
 
   if (currentReply) {
       return; // Already downloading
+  }
+
+  if (versionProcess && versionProcess->state() == QProcess::Running) {
+      versionProcess->kill();
+      versionProcess->waitForFinished(500);
   }
 
   if (downloadFile) {
@@ -139,6 +151,40 @@ void ServiceMaintainer::onDownloadFinished() {
 
 bool ServiceMaintainer::exists() {
   return QFile::exists(serviceFile);
+}
+
+void ServiceMaintainer::fetchVersion() {
+  if (!exists()) {
+      emit versionReady("");
+      return;
+  }
+
+  if (versionProcess && versionProcess->state() == QProcess::Running) {
+      return;
+  }
+
+  QProcess *proc = new QProcess(this);
+  versionProcess = proc;
+
+  connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+          this, [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+      if (exitCode == 0 && exitStatus == QProcess::NormalExit) {
+          QString version = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+          emit versionReady(version);
+      } else {
+          emit versionReady("");
+      }
+      proc->deleteLater();
+  });
+
+  connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+      if (error == QProcess::FailedToStart) {
+          emit versionReady("");
+          proc->deleteLater();
+      }
+  });
+
+  proc->start(serviceFile, {"--version"});
 }
 
 QString ServiceMaintainer::getServiceLocation() {

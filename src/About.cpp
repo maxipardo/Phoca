@@ -4,6 +4,7 @@
 */
 
 #include "About.h"
+#include "ServiceMaintainer.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -33,6 +34,19 @@ About::About(QWidget *parent) : QDialog(parent) {
     QLabel *description = new QLabel(tr("Download any video/audio through yt-dlp."), this);
     description->setAlignment(Qt::AlignCenter);
 
+    QLabel *engineVersion = new QLabel(tr("yt-dlp: ..."), this);
+    engineVersion->setAlignment(Qt::AlignCenter);
+
+    ServiceMaintainer *maintainer = new ServiceMaintainer(this);
+    connect(maintainer, &ServiceMaintainer::versionReady, this, [engineVersion](const QString &version) {
+        if (!version.isEmpty()) {
+            engineVersion->setText(QString("yt-dlp %1").arg(version));
+        } else {
+            engineVersion->setText(tr("yt-dlp: not installed"));
+        }
+    });
+    maintainer->fetchVersion();
+
     QLabel *author = new QLabel("<br><b>Máximo Pardo</b>", this);
     author->setAlignment(Qt::AlignCenter);
 
@@ -44,6 +58,7 @@ About::About(QWidget *parent) : QDialog(parent) {
     layout->addWidget(title);
     layout->addWidget(description);
     layout->addStretch();
+    layout->addWidget(engineVersion);
     layout->addWidget(author);
     layout->addStretch();
     sourceLayout->addWidget(repoButton);

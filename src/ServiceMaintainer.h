@@ -12,20 +12,25 @@
 #include <QObject>
 #include <QString>
 #include <QStandardPaths>
+#include <QProcess>
+#include <QPointer>
 
 class ServiceMaintainer : public QObject {
   Q_OBJECT
 
 public:
   ServiceMaintainer(QObject *parent = nullptr);
+  ~ServiceMaintainer() override;
   bool exists();
   void getService(bool nightly);
+  void fetchVersion();
   static QString getServiceLocation();
 
 private:
   QNetworkAccessManager *networkManager;
   QNetworkReply *currentReply = nullptr;
   QFile *downloadFile = nullptr;
+  QPointer<QProcess> versionProcess;
   
   QString serviceDirectory;
   QString serviceFile;
@@ -35,4 +40,5 @@ private slots:
 signals:
   void started();
   void finished(int exit);
+  void versionReady(const QString &version);
 };
