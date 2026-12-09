@@ -15,16 +15,6 @@ finish-args:
   - --filesystem=xdg-download
   - --talk-name=org.freedesktop.FileManager1
 modules:
-  # ffmpeg, ffmprobe
-  - name: ffmpeg-full
-    buildsystem: simple
-    build-commands:
-      - install -D -m 755 bin/ffmpeg /app/bin/ffmpeg
-      - install -D -m 755 bin/ffprobe /app/bin/ffprobe
-    sources:
-      - type: archive
-        url: https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-09-11-17-43/ffmpeg-N-126504-g1b8a2b690b-linux64-gpl.tar.xz
-        sha256: c96db845d473c168b53174407b10547abb2b4b50f6401350791c0033cb3fbf83
   # Deno
   - name: deno
     buildsystem: simple
@@ -45,6 +35,11 @@ modules:
         url: https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/2026.09.16.232951/yt-dlp
         sha256: f8ca14db511702a5dbfc5a527056312907ddd0914d0b4036f108d6849e17ef61
         dest-filename: yt-dlp
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/yt-dlp/yt-dlp-nightly-builds/releases/latest
+          version-query: .tag_name
+          url-query: '"https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/" + $version + "/yt-dlp"'
 
   # Phoca
   - name: phoca
