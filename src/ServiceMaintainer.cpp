@@ -50,8 +50,8 @@ Q_UNUSED(nightly);
       downloadFile = nullptr;
   }
 
-  downloadFile = new QFile(serviceFile, this);
-  if (!downloadFile->open(QIODevice::WriteOnly)) {
+  downloadFile = new QFile(serviceFile + ".tmp", this);
+  if (!downloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
       delete downloadFile;
       downloadFile = nullptr;
       emit finished(2);
@@ -89,31 +89,52 @@ Q_UNUSED(nightly);
 }
 
 void ServiceMaintainer::onDownloadFinished() {
+  int exitCode = 0;
   if (currentReply->error() == QNetworkReply::NoError) {
       if (downloadFile) {
+          downloadFile->write(currentReply->readAll());
           downloadFile->close();
+          const QString tempPath = downloadFile->fileName();
+          const QString backupPath = serviceFile + ".bak";
+          QFile::remove(backupPath);
+
+          bool hadExisting = QFile::exists(serviceFile);
+          if (hadExisting && !QFile::rename(serviceFile, backupPath)) {
+              QFile::remove(tempPath);
+              exitCode = 2;
+          } else if (!QFile::rename(tempPath, serviceFile)) {
+              if (hadExisting) {
+                  QFile::rename(backupPath, serviceFile);
+              }
+              QFile::remove(tempPath);
+              exitCode = 2;
+          } else {
+              QFile::remove(backupPath);
 #ifndef Q_OS_WIN
-          downloadFile->setPermissions(downloadFile->permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser | QFileDevice::ExeGroup | QFileDevice::ExeOther);
+              QFile::setPermissions(serviceFile, QFile::permissions(serviceFile) | QFileDevice::ExeOwner | QFileDevice::ExeUser | QFileDevice::ExeGroup | QFileDevice::ExeOther);
 #endif
+              qDebug() << "[ServiceMaintainer] yt-dlp downloaded at:" << serviceFile;
+              exitCode = 0;
+          }
       }
-      qDebug() << "[ServiceMaintainer] yt-dlp downloaded at:" << serviceFile;
-      emit finished(0);
   } else {
       qDebug() << "[ServiceMaintainer] yt-dlp Download failed. Error:" << currentReply->errorString();
       if (downloadFile) {
           downloadFile->close();
           downloadFile->remove();
       }
-      emit finished(1);
+      exitCode = 1;
   }
 
   if (downloadFile) {
       downloadFile->deleteLater();
       downloadFile = nullptr;
   }
-  
+
   currentReply->deleteLater();
   currentReply = nullptr;
+
+  emit finished(exitCode);
 }
 
 bool ServiceMaintainer::exists() {

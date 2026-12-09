@@ -6,6 +6,7 @@
 #pragma once
 #include <QString>
 #include <QStringList>
+#include <QProcess>
 
 struct DownloadConfig {
     QString link;
@@ -28,7 +29,7 @@ struct DownloadConfig {
     void reconcileCustomOptions() {
         if (customOptions.isEmpty()) return;
 
-        const QStringList tokens = customOptions.split(' ', Qt::SkipEmptyParts);
+        const QStringList tokens = QProcess::splitCommand(customOptions);
 
         if (tokens.contains("--no-write-thumbnail")) {
             saveThumbnail = false;

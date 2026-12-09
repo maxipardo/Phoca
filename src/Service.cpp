@@ -157,11 +157,12 @@ void Service::startDownload(const QString &link, const QString &location, int fo
 #endif
 
     if (!customOptions.isEmpty()) {
-        arguments << customOptions.split(' ', Qt::SkipEmptyParts);
+        arguments << QProcess::splitCommand(customOptions);
     }
 
     arguments << link;
     
+    currentPartFile.clear();
     partCounter = 0;
     savedSizeMiB = 0.0;
     currentPartMiB = 0.0;
@@ -210,7 +211,6 @@ void Service::readOutput() {
         if (matchAlready.hasMatch()) {
             QString fullPath = matchAlready.captured(1);
 
-            currentPartFile = fullPath;
             emit filePath(fullPath);
 
             QString fileName = QFileInfo(fullPath).fileName();
@@ -244,7 +244,8 @@ void Service::readOutput() {
             
             emit playlistItemUpdated(playlistStatus);
 
-            partCounter = 0; 
+            currentPartFile.clear();
+    partCounter = 0; 
             continue;
         }
 
@@ -357,6 +358,7 @@ void Service::onProcessFinish(int exitCode, QProcess::ExitStatus status) {
     }
 
     if (exitCode == 0) {
+        currentPartFile.clear();
         double totalMiB = savedSizeMiB + currentPartMiB;
         QString sizeStr;
         if (totalMiB >= 1024.0) {

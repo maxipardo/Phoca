@@ -17,6 +17,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QPointer>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     QCoreApplication::setOrganizationName("MaximoPardo");
@@ -113,7 +114,7 @@ void MainWindow::setDownloadReadiness() {
     bool validQuality = m_qualityBox->findText(m_qualityBox->currentText()) != -1;
     bool validConversion = m_conversionBox->findText(m_conversionBox->currentText()) != -1;
     
-    if (!m_linkBox->text().isEmpty() && m_maintainer->exists() && validQuality && validConversion) {
+    if (!m_linkBox->text().trimmed().isEmpty() && m_maintainer->exists() && validQuality && validConversion) {
         m_downloadButton->setEnabled(true);
     } else {
         m_downloadButton->setEnabled(false);
@@ -159,7 +160,10 @@ void MainWindow::startDownload() {
     } else if (m_audioButton->isChecked()) {
         format = 2;
     }
-    QString link = m_linkBox->text();
+    QString link = m_linkBox->text().trimmed();
+    if (link.isEmpty()) {
+        return;
+    }
     bool playlist = false;
     bool looksLikePlaylist = link.contains("list=") || 
     link.contains("/playlist/") || 
@@ -212,12 +216,12 @@ void MainWindow::startDownload() {
     
     QString quality;
     QString conversion;
-    if (m_qualityBox->currentIndex() == 0) {
+    if (m_qualityBox->findText(m_qualityBox->currentText()) == 0) {
         quality = "0";
     } else {
         quality = m_qualityBox->currentText();
     }
-    if (m_conversionBox->currentIndex() == 0) {
+    if (m_conversionBox->findText(m_conversionBox->currentText()) == 0) {
         conversion = "0";
     } else {
         conversion = m_conversionBox->currentText();
@@ -248,11 +252,17 @@ void MainWindow::startDownload() {
     QListWidgetItem *item = new QListWidgetItem();
     
     connect(newDownload, &DownloadItem::clearCookiesRequested, this, &MainWindow::changeCookies);
-    connect(newDownload, &DownloadItem::removeRequested, [this, item]() {
-        QTimer::singleShot(0, this, [this, item]() {
-            delete item; 
-            
-            setClearFinishedButton();
+    connect(newDownload, &DownloadItem::removeRequested, this, [this, guard = QPointer<DownloadItem>(newDownload)]() {
+        QTimer::singleShot(0, this, [this, guard]() {
+            if (!guard) return;
+            for (int i = 0; i < m_list->count(); ++i) {
+                QListWidgetItem *it = m_list->item(i);
+                if (m_list->itemWidget(it) == guard) {
+                    delete it;
+                    break;
+                }
+            }
+            itemFinished();
         });
     });
     
@@ -359,6 +369,13 @@ void MainWindow::closeEvent(QCloseEvent *event) {
         if (resBtn != QMessageBox::Yes) {
             event->ignore(); 
             return;
+        }
+
+        for (int i = 0; i < m_list->count(); ++i) {
+            DownloadItem *di = qobject_cast<DownloadItem*>(m_list->itemWidget(m_list->item(i)));
+            if (di && !di->isFinished()) {
+                di->stopDownload();
+            }
         }
     }
     
