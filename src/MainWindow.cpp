@@ -33,6 +33,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_nightlyService = settings.value("nightlyService", true).toBool();
     m_forceIPv4 = settings.value("IPv4", true).toBool();
     m_thumbnailVisibility = settings.value("thumbnailVisibility", true).toBool();
+    m_itemHeight = settings.value("itemHeight", 35).toInt();
+    if (m_itemHeight != 28 && m_itemHeight != 35 && m_itemHeight != 43) {
+        m_itemHeight = 35;
+    }
     m_cookies = settings.value("cookies", "").toString();
     m_cookiesFile = settings.value("cookiesFile", "").toString();
 
@@ -67,7 +71,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     this->resize(200, 200);
     this->setMinimumWidth(462);
     
+    this->statusBar()->setSizeGripEnabled(false);
+    this->statusBar()->setContentsMargins(6, 0, 6, 0);
     this->statusBar()->addWidget(m_locationLabel);
+#ifndef FLATPAK_BUILD
+    this->statusBar()->addPermanentWidget(m_getEngineButton);
+#endif
     updateLocationLabel();
 }
     
@@ -271,6 +280,7 @@ void MainWindow::startDownload() {
         item->updateConfig(updated);
     });
     
+    newDownload->setItemHeight(m_itemHeight);
     item->setSizeHint(newDownload->sizeHint());
     m_list->insertItem(0, item);
     m_list->setItemWidget(item, newDownload);
@@ -424,6 +434,22 @@ void MainWindow::changeThumbnailVisibility() {
     settings.setValue("thumbnailVisibility", m_thumbnailVisibility);
 }
 
+void MainWindow::changeItemHeight(int height) {
+    m_itemHeight = height;
+
+    for (int i = 0; i < m_list->count(); ++i) {
+        QListWidgetItem *item = m_list->item(i);
+        DownloadItem *downloadItem = qobject_cast<DownloadItem*>(m_list->itemWidget(item));
+        if (downloadItem) {
+            downloadItem->setItemHeight(m_itemHeight);
+            item->setSizeHint(downloadItem->sizeHint());
+        }
+    }
+
+    QSettings settings;
+    settings.setValue("itemHeight", m_itemHeight);
+}
+
 void MainWindow::changeCookies(const QString &browser) {
     m_cookies = browser;
     
@@ -562,8 +588,7 @@ void MainWindow::setupConnections() {
 
 void MainWindow::setupUI() {
     m_centralWidget = new QWidget(this);
-    m_fullLayout = new QVBoxLayout(m_centralWidget);
-    m_layout = new QVBoxLayout();
+    m_layout = new QVBoxLayout(m_centralWidget);
     m_linkLayout = new QHBoxLayout();
     m_optionsLayout = new QHBoxLayout();
     m_linkBox = new QLineEdit(m_centralWidget);
@@ -577,6 +602,8 @@ void MainWindow::setupUI() {
     m_videoButton = new QRadioButton(tr("Video"), m_centralWidget);
     m_audioButton = new QRadioButton(tr("Audio"), m_centralWidget);
     m_optionsMenu = new QMenu(tr("Options"), this);
+    m_viewMenu = new QMenu(tr("View"), this);
+    m_itemSizeMenu = new QMenu(tr("Item size"), m_viewMenu);
     m_sponsorBlockAction = new QAction(tr("SponsorBlock..."), this);
     m_aboutAction = new QAction(tr("About"), this);
     m_quitAction = new QAction(tr("Quit"), this);
@@ -597,6 +624,7 @@ void MainWindow::setupUI() {
     m_cookiesAction = new QAction("Browser cookies", this);
     m_cookiesGroup = new QActionGroup(this);
     m_thumbnailVisibilityAction = new QAction(tr("Show thumbnails on list"), this);
+    m_itemSizeGroup = new QActionGroup(this);
     m_bottomLayout = new QHBoxLayout();
     m_qualityBox = new QComboBox(this);
     m_conversionBox = new QComboBox(this);
@@ -609,11 +637,16 @@ void MainWindow::setupUI() {
     m_deleteAction->setShortcutContext(Qt::WidgetShortcut);
     m_list->addAction(m_deleteAction);
     
+    m_optionsMenu->addAction(m_chooseLocationAction);
+
     /* Menu */
     menuBar()->addMenu(m_optionsMenu);
-    m_optionsMenu->addMenu(m_buildMenu);
+    menuBar()->addMenu(m_viewMenu);
     menuBar()->addAction(m_aboutAction);
     
+    /* Options menu */
+    m_optionsMenu->addMenu(m_buildMenu);
+
     auto addCookieOption = [this](const QString &label, const QString &value) {
         QAction *action = m_cookiesMenu->addAction(label, this, [this, value]() { changeCookies(value); });
         action->setCheckable(true);
@@ -652,12 +685,10 @@ void MainWindow::setupUI() {
     m_thumbnailVisibilityAction->setCheckable(true);
     m_thumbnailVisibilityAction->setChecked(m_thumbnailVisibility);
     
-    m_optionsMenu->addAction(m_chooseLocationAction);
     m_optionsMenu->addAction(m_savePlaylistInFolderAction);
     m_buildMenu->addAction(m_chooseNightlyAction);
     m_buildMenu->addAction(m_chooseStableAction);
     
-    m_optionsMenu->addAction(m_thumbnailVisibilityAction);
     m_optionsMenu->addAction(m_saveThumbnailAction);
 
     m_optionsMenu->addAction(m_customOptionsAction);
@@ -674,56 +705,76 @@ void MainWindow::setupUI() {
     m_downloadButton->setText(tr("Download"));
     m_downloadButton->setEnabled(false);
     m_clearFinishedButton->setText(tr("Clear finished"));
-    m_getEngineButton->setText(tr("Update yt-dlp"));
+    m_getEngineButton->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh));
+    m_getEngineButton->setIconSize(QSize(16, 16));
+    m_getEngineButton->setFixedSize(23, 23);
+    m_getEngineButton->setToolTip(tr("Update yt-dlp"));
     
-    m_fullLayout->addLayout(m_layout);
-    m_fullLayout->addWidget(m_list);
-    
-    m_layout->addLayout(m_linkLayout);
-    m_linkLayout->addWidget(m_linkBox);
-    m_layout->addLayout(m_optionsLayout);
-    m_linkLayout->addWidget(m_downloadButton);
-
-    m_bottomLayout->addWidget(m_clearFinishedButton);
-    m_clearFinishedButton->setEnabled(false);
-    m_bottomLayout->addWidget(m_getEngineButton);
-
     #ifdef FLATPAK_BUILD
-        m_getEngineButton->setEnabled(false);
-        m_getEngineButton->setToolTip(tr("yt-dlp OTA updates disabled on Flatpak version"));
+        m_getEngineButton->setVisible(false);
         m_buildMenu->menuAction()->setVisible(false);
     #endif
-    m_layout->addLayout(m_bottomLayout);
-    
+
+    /* View menu */
+
+    m_viewMenu->addAction(m_thumbnailVisibilityAction);
+    m_viewMenu->addMenu(m_itemSizeMenu);
+
+    auto addItemSizeOption = [this](const QString &label, int height) {
+        QAction *action = m_itemSizeMenu->addAction(label, this, [this, height]() { changeItemHeight(height); });
+        action->setCheckable(true);
+        action->setChecked(height == m_itemHeight);
+        m_itemSizeGroup->addAction(action);
+        return action;
+    };
+
+    addItemSizeOption(tr("Small"), 28);
+    addItemSizeOption(tr("Medium"), 35);
+    addItemSizeOption(tr("Large"), 43);
+
+    // Row 1: Link input + Download button
+    m_linkLayout->addWidget(m_linkBox);
+    m_linkLayout->addWidget(m_downloadButton);
+    m_layout->addLayout(m_linkLayout);
+
+    // Row 2: Format & quality options
+    m_bothButton->setChecked(true);
     m_optionsLayout->addWidget(m_bothButton);
     m_optionsLayout->addWidget(m_videoButton);
     m_optionsLayout->addWidget(m_audioButton);
-    
+
     m_qualityBox->setEditable(true);
     m_qualityBox->setInsertPolicy(QComboBox::NoInsert);
     m_qualityBox->addItems({tr("Best"), "2160p", "1440p", "1080p", "720p", "480p"});
     m_optionsLayout->addWidget(m_qualityBox);
-    
+
     m_conversionBox->setEditable(true);
     m_conversionBox->setInsertPolicy(QComboBox::NoInsert);
     m_conversionBox->addItems({tr("Original"), ".mp4", ".mkv", ".webm"});
     m_optionsLayout->addWidget(m_conversionBox);
-    
+
     m_subtitlesBox->setText(tr("Subtitles"));
     m_subtitlesBox->setChecked(false);
     m_optionsLayout->addWidget(m_subtitlesBox);
 
     m_metadataBox->setText(tr("Metadata"));
     m_metadataBox->setChecked(false);
-    m_optionsLayout->addWidget(m_metadataBox);
     m_metadataBox->setVisible(false);
-    
+    m_optionsLayout->addWidget(m_metadataBox);
+
     m_optionsLayout->addItem(m_spacer);
-    
-    m_bothButton->setChecked(true);
+    m_layout->addLayout(m_optionsLayout);
+
+    // Row 3: Downloads list
+    m_layout->addWidget(m_list);
+
+    // Row 4: Bottom actions
+    m_clearFinishedButton->setEnabled(false);
+    m_bottomLayout->addWidget(m_clearFinishedButton, 1);
+    m_bottomLayout->addStretch(1);
+    m_layout->addLayout(m_bottomLayout);
 
     // Shortcuts
-
     m_chooseLocationAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
     m_customOptionsAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_O));
     m_sponsorBlockAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_B));

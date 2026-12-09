@@ -14,6 +14,9 @@
 #include <QContextMenuEvent>
 #include <QResizeEvent>
 #include <QPushButton>
+#include <QPixmap>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
 
 
 class DownloadItem : public QWidget {
@@ -24,7 +27,10 @@ public:
     void changeThumbnailVisibility(bool enabled);
     void updateConfig(const DownloadConfig &config);
     void updateActiveDownloadsState();
+    void setItemHeight(int height);
+    QSize sizeHint() const override;
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
@@ -39,6 +45,10 @@ private:
     QLabel *m_sizeLabel;
     QProgressBar *m_progressBar;
     QLabel *m_percentageLabel;
+    QHBoxLayout *m_mainLayout;
+    QVBoxLayout *m_titleLayout;
+    QWidget *m_detailsWidget;
+    QHBoxLayout *m_detailsLayout;
 
     QString m_downloadPhase;
     QString m_downloadLocation;
@@ -63,8 +73,16 @@ private:
     QString m_toolTipErrors;
     QNetworkAccessManager *m_networkManager;
     QString m_thumbnailUrl;
+    QPixmap m_originalThumbnail;
+    int m_itemHeight = 35;
 
     QLabel *m_formatLabel;
+    QLabel *m_detailsDotLabel;
+    QLabel *m_formatTextLabel;
+    QLabel *m_qualityDotLabel;
+    QLabel *m_qualityLabel;
+    QLabel *m_conversionDotLabel;
+    QLabel *m_conversionLabel;
 public slots:
     void stopDownload();
 private slots:
@@ -88,6 +106,8 @@ private slots:
     void deleteFile();
     void playlistItemUpdated(QString status);
     void onThumbnailUrlReceived(const QString &link);
+    void updateThumbnailPixmap();
+    void updateDetailsVisibility();
     void saveThumbnail();
 signals:
     void removeRequested();

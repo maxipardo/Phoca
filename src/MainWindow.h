@@ -46,7 +46,6 @@ private:
     void setupUI();
 
     QWidget *m_centralWidget;
-    QVBoxLayout *m_fullLayout;
     QVBoxLayout *m_layout;
     QHBoxLayout *m_linkLayout;
     QHBoxLayout *m_optionsLayout;
@@ -57,6 +56,8 @@ private:
     QPushButton *m_getEngineButton;
     ServiceMaintainer *m_maintainer;
     QMenu *m_optionsMenu;
+    QMenu *m_viewMenu;
+    QMenu *m_itemSizeMenu;
     QMenu *m_buildMenu;
     QMenu *m_advancedMenu;
     QMenu *m_cookiesMenu;
@@ -90,6 +91,7 @@ private:
     QActionGroup *m_cookiesGroup;
 
     QAction *m_thumbnailVisibilityAction;
+    QActionGroup *m_itemSizeGroup;
 
     QString m_downloadLocation;
     QString m_cookiesFile;
@@ -99,6 +101,7 @@ private:
     bool m_nightlyService;
     bool m_forceIPv4;
     bool m_thumbnailVisibility;
+    int m_itemHeight;
     QString m_cookies;
     QDateTime m_lastEngineUpdate;
 
@@ -129,6 +132,7 @@ private slots:
     void sponsorBlockPage();
     void aboutPage();
     void changeThumbnailVisibility();
+    void changeItemHeight(int height);
     void changeCookies(const QString &browser);
     void setGetEngineButton();
     void customOptionsSlot();
