@@ -31,10 +31,10 @@ make -j$(nproc)
 <table>
   <tr>
     <td valign="center">
-      <img src="https://github.com/maxipardo/Phoca/blob/main/screenshots/screenshot1.png" width="550" />
+      <img src="https://github.com/user-attachments/assets/97f0449b-e828-4274-812b-7eda1343f120" width="550" />
     </td>
     <td valign="center">
-      <img src="https://github.com/maxipardo/Phoca/blob/main/screenshots/screenshot2.png" width="550" />
+      <img src="https://github.com/user-attachments/assets/63117a9a-2b53-4d01-aa1a-fd5957bf1dc8" width="550" />
     </td>
   </tr>
 <tr>
