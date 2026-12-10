@@ -6,6 +6,46 @@
 #include "Service.h"
 #include "ServiceMaintainer.h"
 #include "SponsorBlock.h"
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QStringDecoder>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+static QString decodeProcessLine(const QByteArray &raw) {
+#ifdef Q_OS_WIN
+    if (raw.isEmpty()) {
+        return QString();
+    }
+    QStringDecoder utf8Decoder(QStringDecoder::Utf8);
+    QString decoded = utf8Decoder(raw);
+    if (!utf8Decoder.hasError()) {
+        return decoded;
+    }
+    int rawLen = static_cast<int>(raw.size());
+    int wideLen = MultiByteToWideChar(CP_ACP, 0, raw.constData(), rawLen, nullptr, 0);
+    if (wideLen > 0) {
+        QString result(wideLen, Qt::Uninitialized);
+        MultiByteToWideChar(CP_ACP, 0, raw.constData(), rawLen, reinterpret_cast<LPWSTR>(result.data()), wideLen);
+        return result;
+    }
+#endif
+    return QString::fromUtf8(raw);
+}
+
+static QString decodeJsonString(const QString &jsonToken) {
+    QJsonParseError err;
+    QByteArray wrapped = "[" + jsonToken.toUtf8() + "]";
+    QJsonDocument doc = QJsonDocument::fromJson(wrapped, &err);
+    if (err.error == QJsonParseError::NoError && doc.isArray() && !doc.array().isEmpty() && doc.array().at(0).isString()) {
+        return doc.array().at(0).toString();
+    }
+    return QString();
+}
 
 Service::Service(QObject *parent) : QObject(parent) {
     downloadProcess = new QProcess(this);
@@ -71,9 +111,11 @@ void Service::startDownload(const QString &link, const QString &location, int fo
         arguments << "--write-thumbnail";
     }
 
-    // Print full directory
+    // Print title and file paths as ASCII-safe JSON strings
     arguments << "--no-quiet";
-    arguments << "--print" << "after_move:FINALPATH:%(filepath)s";
+    arguments << "--print" << "pre_process:PHOCATITLE:%(title)j";
+    arguments << "--print" << "video:PHOCAPATH:%(filename)j";
+    arguments << "--print" << "after_move:FINALPATH:%(filepath,_filename|)j";
     arguments << "--no-simulate";
 
     arguments << "--newline" << "--no-colors" << "-o" << outputPath;
@@ -176,8 +218,10 @@ void Service::startDownload(const QString &link, const QString &location, int fo
     arguments << link;
     
     currentPartFile.clear();
+    pendingFilePath.clear();
     lastReportedPath.clear();
     usingCookies = (!cookies.isEmpty() || !cookiesFile.isEmpty());
+    hasJsonTitle = false;
     partCounter = 0;
     savedSizeMiB = 0.0;
     currentPartMiB = 0.0;
@@ -197,12 +241,36 @@ void Service::readOutput() {
     static const QRegularExpression regexProgress("^\\[download\\]\\s+(\\d+\\.?\\d*)%(?:\\s+of\\s+~?\\s*([0-9.]+)([a-zA-Z]+))?");
     static const QRegularExpression regexTitle("^(.+?)(?:\\.f[a-zA-Z0-9\\-]+)?\\.\\w+$");
     static const QRegularExpression regexPlaylist("^\\[download\\] Downloading (?:video|item) (\\d+) of (\\d+)");
+    static const QRegularExpression regexJsonTitle("^PHOCATITLE:(.+)$");
+    static const QRegularExpression regexJsonPath("^PHOCAPATH:(.+)$");
     static const QRegularExpression finalPath("^FINALPATH:(.+)$");
 
     while (downloadProcess->canReadLine()) {
-        QString line = QString::fromUtf8(downloadProcess->readLine()).trimmed();
+        QString line = decodeProcessLine(downloadProcess->readLine()).trimmed();
 
         resetStallTimer();
+
+        QRegularExpressionMatch matchJsonTitle = regexJsonTitle.match(line);
+        if (matchJsonTitle.hasMatch()) {
+            QString decodedTitle = decodeJsonString(matchJsonTitle.captured(1).trimmed());
+            if (!decodedTitle.isEmpty()) {
+                if (!playlistStatus.isEmpty()) {
+                    decodedTitle = QString("%1 %2").arg(playlistStatus, decodedTitle);
+                }
+                hasJsonTitle = true;
+                emit titleUpdated(decodedTitle);
+            }
+            continue;
+        }
+
+        QRegularExpressionMatch matchJsonPath = regexJsonPath.match(line);
+        if (matchJsonPath.hasMatch()) {
+            QString decodedPath = decodeJsonString(matchJsonPath.captured(1).trimmed());
+            if (!decodedPath.isEmpty()) {
+                pendingFilePath = decodedPath;
+            }
+            continue;
+        }
 
         if (line.startsWith("ERROR:")) {
             qDebug() << "yt-dlp [ERROR]:" << line;
@@ -224,29 +292,31 @@ void Service::readOutput() {
         
         QRegularExpressionMatch matchAlready = regexAlready.match(line);
         if (matchAlready.hasMatch()) {
-            QString fullPath = matchAlready.captured(1);
+            QString fullPath = !pendingFilePath.isEmpty() ? pendingFilePath : matchAlready.captured(1);
 
             lastReportedPath = fullPath;
             emit filePath(fullPath);
 
-            QString fileName = QFileInfo(fullPath).fileName();
-            
-            QRegularExpressionMatch matchTitle = regexTitle.match(fileName);
-            QString cleanTitle;
-            
-            if (matchTitle.hasMatch()) {
-                cleanTitle = matchTitle.captured(1);
-            } else {
-                cleanTitle = fileName;
-            }
+            if (!hasJsonTitle) {
+                QString fileName = QFileInfo(fullPath).fileName();
+                
+                QRegularExpressionMatch matchTitle = regexTitle.match(fileName);
+                QString cleanTitle;
+                
+                if (matchTitle.hasMatch()) {
+                    cleanTitle = matchTitle.captured(1);
+                } else {
+                    cleanTitle = fileName;
+                }
 
-            cleanTitle.remove(QRegularExpression("^\\d+\\s*-\\s*"));
+                cleanTitle.remove(QRegularExpression("^\\d+\\s*-\\s*"));
 
-            if (!playlistStatus.isEmpty()) {
-                cleanTitle = QString("%1 %2").arg(playlistStatus, cleanTitle);
+                if (!playlistStatus.isEmpty()) {
+                    cleanTitle = QString("%1 %2").arg(playlistStatus, cleanTitle);
+                }
+                
+                emit titleUpdated(cleanTitle);
             }
-            
-            emit titleUpdated(cleanTitle); 
             emit phaseUpdated(tr("Already downloaded"));
             continue;
         }
@@ -260,6 +330,8 @@ void Service::readOutput() {
             
             emit playlistItemUpdated(playlistStatus);
 
+            hasJsonTitle = false;
+            pendingFilePath.clear();
             partCounter = 0;
             continue;
         }
@@ -273,24 +345,27 @@ void Service::readOutput() {
 
             QString fullPath = matchDestination.captured(1);
             currentPartFile = fullPath;
-            QString fileName = QFileInfo(fullPath).fileName();
-            
-            QRegularExpressionMatch matchTitle = regexTitle.match(fileName);
-            QString cleanTitle;
-            
-            if (matchTitle.hasMatch()) {
-                cleanTitle = matchTitle.captured(1);
-            } else {
-                cleanTitle = fileName;
-            }
 
-            cleanTitle.remove(QRegularExpression("^\\d+\\s*-\\s*"));
+            if (!hasJsonTitle) {
+                QString fileName = QFileInfo(fullPath).fileName();
+                
+                QRegularExpressionMatch matchTitle = regexTitle.match(fileName);
+                QString cleanTitle;
+                
+                if (matchTitle.hasMatch()) {
+                    cleanTitle = matchTitle.captured(1);
+                } else {
+                    cleanTitle = fileName;
+                }
 
-            if (!playlistStatus.isEmpty()) {
-                cleanTitle = QString("%1 %2").arg(playlistStatus, cleanTitle);
+                cleanTitle.remove(QRegularExpression("^\\d+\\s*-\\s*"));
+
+                if (!playlistStatus.isEmpty()) {
+                    cleanTitle = QString("%1 %2").arg(playlistStatus, cleanTitle);
+                }
+                
+                emit titleUpdated(cleanTitle);
             }
-            
-            emit titleUpdated(cleanTitle);
             
             if (partCounter == 1) {
                 emit phaseUpdated(tr("Downloading..."));
@@ -350,10 +425,15 @@ void Service::readOutput() {
 
         QRegularExpressionMatch matchFinalPath = finalPath.match(line);
         if (matchFinalPath.hasMatch()) {
-            QString fullPath = matchFinalPath.captured(1).trimmed();
-            
-            lastReportedPath = fullPath;
-            emit filePath(fullPath);
+            QString rawToken = matchFinalPath.captured(1).trimmed();
+            QString fullPath = decodeJsonString(rawToken);
+            if (fullPath.isEmpty() && !rawToken.isEmpty() && rawToken != "null" && !rawToken.startsWith('"')) {
+                fullPath = rawToken;
+            }
+            if (!fullPath.isEmpty()) {
+                lastReportedPath = fullPath;
+                emit filePath(fullPath);
+            }
             continue;
         }
     }
@@ -380,6 +460,7 @@ void Service::onProcessFinish(int exitCode, QProcess::ExitStatus status) {
 
     if (exitCode == 0) {
         currentPartFile.clear();
+        pendingFilePath.clear();
         double totalMiB = savedSizeMiB + currentPartMiB;
         if (totalMiB <= 0.0 && !lastReportedPath.isEmpty()) {
             QFileInfo fi(lastReportedPath);
@@ -429,19 +510,21 @@ void Service::stopDownload() {
         thumbProcess->waitForFinished(500);
     }
 
+    QStringList trash;
     if (!currentPartFile.isEmpty()) {
-        QStringList trash;
         trash << currentPartFile
-                << currentPartFile + ".part"
-                << currentPartFile + ".ytdl";
+              << currentPartFile + ".part"
+              << currentPartFile + ".ytdl";
+    }
+    if (!pendingFilePath.isEmpty() && pendingFilePath != currentPartFile) {
+        trash << pendingFilePath + ".part"
+              << pendingFilePath + ".ytdl";
+    }
 
-        for (const QString &archivo : trash) {
-            if (QFile::exists(archivo)) {
-                QFile::remove(archivo);
-                qDebug() << "Deleted temporal files:" << archivo;
-            } else {
-                qDebug() << "Could not find:" << archivo;
-            }
+    for (const QString &archivo : trash) {
+        if (QFile::exists(archivo)) {
+            QFile::remove(archivo);
+            qDebug() << "Deleted temporal files:" << archivo;
         }
     }
 }

@@ -37,7 +37,9 @@ private:
     bool killedByTimeout = false;
     bool processingPhase = false;
     bool usingCookies = false;
+    bool hasJsonTitle = false;
     QString currentPartFile;
+    QString pendingFilePath;
     QString lastReportedPath;
 
     void resetStallTimer();
